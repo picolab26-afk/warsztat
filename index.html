@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zlecenia – warsztat</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9A%97%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--text:#1d2230;--mute:#6a7185;--line:#dde0e8;--acc:#1f5fd1;--accT:#fff;--done:#e4f4e7;--today:#e8f0fe;--danger:#c0392b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171f;--card:#1e222d;--text:#e7e9ef;--mute:#98a0b5;--line:#323848;--acc:#6b9bff;--accT:#0d1220;--done:#1d3326;--today:#1c2740;--danger:#ff7a6b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171f;--card:#1e222d;--text:#e7e9ef;--mute:#98a0b5;--line:#323848;--acc:#6b9bff;--accT:#0d1220;--done:#1d3326;--today:#1c2740;--danger:#ff7a6b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
+h1{font-size:17px;margin:0 8px 0 0}
+.wk{font-weight:600;min-width:150px;text-align:center}
+button,input,select,textarea{font:inherit;color:var(--text)}
+button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+button.pri{background:var(--acc);color:var(--accT);border-color:var(--acc);font-weight:600}
+button.del{color:var(--danger)}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+.sp{flex:1}
+#q{max-width:200px}
+#status{font-size:12px;color:var(--mute);padding:4px 12px}
+#grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:8px 12px 40px}
+@media (max-width:820px){#grid{grid-template-columns:1fr}}
+.day{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:120px}
+.day.today{background:var(--today);border-color:var(--acc)}
+.day h2{font-size:14px;margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}
+.day h2 span{color:var(--mute);font-weight:400}
+.day h2 button{padding:2px 9px;font-size:16px;line-height:1.2}
+.job{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;margin-bottom:6px;cursor:pointer}
+.job.done{background:var(--done)}
+.job.hit{outline:2px solid var(--acc)}
+.reg{display:inline-block;color:var(--acc);border:2px solid var(--text);border-radius:6px;padding:1px 7px;background:var(--card);font-weight:800;font-size:15px;letter-spacing:.5px;text-transform:uppercase;max-width:100%;overflow-wrap:anywhere}
+.nr{float:right;color:var(--mute);font-size:12px}
+.who{color:var(--acc);font-size:13px;font-weight:800;text-transform:uppercase;margin-top:4px;overflow-wrap:anywhere}
+.who::after{content:" \25BE";color:var(--mute);font-weight:400}
+.job.open .who::after{content:" \25B4"}
+.mdl{display:inline-block;margin-left:6px;font-size:13px;font-weight:600;text-transform:capitalize;overflow-wrap:anywhere}
+.det{display:none;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}
+.job.open .det{display:block}
+.det button{margin-top:6px;padding:4px 10px;font-size:13px}
+.who.noarrow::after{content:none!important}
+.who.noarrow{color:var(--text)}
+.note{font-size:13px;color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere;margin-top:2px}
+.meta{font-size:11px;color:var(--mute);margin-top:3px}
+.slot{display:grid;grid-template-columns:40px minmax(0,1fr);gap:6px;border-top:1px solid var(--line);padding:4px 0;min-height:36px}
+.slot .hr{font-size:12px;font-weight:600;color:var(--mute);padding-top:3px}
+.slot .sb{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}
+.slot .sb .job{margin-bottom:0;flex:1 1 100px;min-width:0}
+.slot .sb .job.open{flex-basis:100%}
+.slot.free{cursor:pointer}
+.slot.free:hover{background:var(--bg)}
+.slot.free .sb:empty::after{content:"+";color:var(--mute);opacity:.5;font-size:13px}
+.hi{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:8px;cursor:pointer;background:var(--bg)}
+.hi:hover{border-color:var(--acc)}
+.hi .d{font-size:12px;color:var(--mute);margin:3px 0}
+#hres{max-height:55vh;overflow-y:auto}
+.endl{border-top:1px solid var(--line);font-size:12px;font-weight:600;color:var(--mute);padding-top:3px;padding-left:2px}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);width:min(460px,94vw);padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+label{display:block;font-size:12px;color:var(--mute);margin:10px 0 3px}
+.row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:15px;color:var(--text)}
+.chk input{width:auto}
+#err{color:var(--danger);font-size:13px;margin-top:8px;min-height:1em}
+#auth{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px}
+#auth .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;width:min(380px,100%)}
+#auth h2{margin:0 0 4px;font-size:19px}
+#auth p{margin:0 0 6px;color:var(--mute);font-size:13px}
+#auth .box button.pri{width:100%;margin-top:14px;padding:10px}
+#auth .lnk{border:0;background:none;color:var(--acc);padding:8px 0 0;font-size:13px;width:auto}
+#aErr{color:var(--danger);font-size:13px;margin-top:8px;min-height:1em}
+#aMsg{color:var(--mute);font-size:13px;margin-top:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Zlecenia</h1>
+  <button id="prev" aria-label="Poprzedni tydzień">‹</button>
+  <div class="wk" id="wk"></div>
+  <button id="next" aria-label="Następny tydzień">›</button>
+  <button id="todayBtn">Dziś</button>
+  <div class="sp"></div>
+  <input id="q" type="search" placeholder="Szukaj: rejestracja, nazwisko…">
+  <span id="me" style="font-size:13px;color:var(--mute)"></span>
+  <button id="hist">Historia</button>
+  <button id="out">Wyloguj</button>
+  <button class="pri" id="add">+ Nowe zlecenie</button>
+</header>
+<div id="status">Łączenie z bazą…</div>
+<main id="grid"></main>
+
+<div id="auth">
+  <div class="box">
+    <div id="aLogin">
+      <h2>Zlecenia – warsztat</h2>
+      <p>Zaloguj się, aby zobaczyć i dodawać zlecenia.</p>
+      <label for="aMail">E-mail</label>
+      <input id="aMail" type="email" autocomplete="username">
+      <label for="aPass">Hasło</label>
+      <input id="aPass" type="password" autocomplete="current-password">
+      <button class="pri" id="aGo">Zaloguj</button>
+      <button class="lnk" id="aReset">Nie pamiętam hasła</button>
+    </div>
+    <div id="aName" style="display:none">
+      <h2>Jak masz na imię?</h2>
+      <p>Imię pojawi się przy zleceniach, które wpiszesz. Pytamy tylko raz.</p>
+      <label for="aNm">Imię</label>
+      <input id="aNm" autocomplete="given-name">
+      <button class="pri" id="aNmGo">Zapisz i wejdź</button>
+    </div>
+    <div id="aErr"></div><div id="aMsg"></div>
+  </div>
+</div>
+
+<dialog id="dlg">
+  <div id="dTitle" style="font-weight:700;font-size:17px"></div>
+  <label for="fReg">Numer rejestracyjny *</label>
+  <input id="fReg" autocapitalize="characters" autocomplete="off">
+  <label for="fModel">Marka i model (np. Toyota Corolla)</label>
+  <input id="fModel" autocapitalize="words" autocomplete="off">
+  <label for="fOwner">Imię i nazwisko właściciela *</label>
+  <input id="fOwner" autocomplete="off">
+  <label for="fPhone">Telefon</label>
+  <input id="fPhone" type="tel" autocomplete="off">
+  <label for="fOrder">Numer zlecenia (można uzupełnić później)</label>
+  <input id="fOrder" autocomplete="off">
+  <label for="fDate">Dzień (pon–pt)</label>
+  <select id="fDate"></select>
+  <label for="fHour">Godzina (8:00–16:00)</label>
+  <select id="fHour"><option value="8">8:00 – 9:00</option><option value="9">9:00 – 10:00</option><option value="10">10:00 – 11:00</option><option value="11">11:00 – 12:00</option><option value="12">12:00 – 13:00</option><option value="13">13:00 – 14:00</option><option value="14">14:00 – 15:00</option><option value="15">15:00 – 16:00</option><option value="">bez godziny</option></select>
+  <label for="fNotes">Uwagi – uszkodzenie, co trzeba zrobić</label>
+  <textarea id="fNotes" rows="4"></textarea>
+  <label class="chk"><input type="checkbox" id="fDone"> Zlecenie wykonane</label>
+  <div id="err"></div>
+  <div class="row">
+    <button class="pri" id="save">Zapisz</button>
+    <button id="cancel">Anuluj</button>
+    <div class="sp"></div>
+    <button class="del" id="delete">Usuń</button>
+  </div>
+  <div class="meta" id="dMeta"></div>
+</dialog>
+
+<dialog id="hdlg">
+  <div style="font-weight:700;font-size:17px">Historia zleceń</div>
+  <label for="hq">Numer rejestracyjny lub model</label>
+  <input id="hq" autocomplete="off" placeholder="np. KT12345 albo Toyota Corolla">
+  <div id="hres"></div>
+  <div class="row"><button id="hclose">Zamknij</button></div>
+</dialog>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,addDoc,updateDoc,deleteDoc,getDoc,setDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ===== TU WKLEJ DANE Z FIREBASE (instrukcja, krok 3) ===== */
+const firebaseConfig = {
+  apiKey: "AIzaSyAN2jZY1tP6esmKqSI_N_8k4VZXtc2UO5c",
+  authDomain: "warsztat-zlecenia-ce7de.firebaseapp.com",
+  projectId: "warsztat-zlecenia-ce7de",
+  appId: "1:618622050278:web:95fc66e7bae4436e898027"
+};
+/* ========================================================= */
+
+(function(){
+var DN=["Poniedziałek","Wtorek","Środa","Czwartek","Piątek"];
+var MN=["sty","lut","mar","kwi","maj","cze","lip","sie","wrz","paź","lis","gru"];
+var jobs=[], names={}, db=null, user=null, myId=null, weekStart=mondayOf(new Date()), editing=null, delArmed=false, loaded=false;
+var $=function(i){return document.getElementById(i)};
+
+function pad(n){return n<10?"0"+n:""+n}
+function ds(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function pd(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+function addDays(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x}
+function mondayOf(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());var w=x.getDay();x.setDate(x.getDate()+(w===0?-6:1-w));return x}
+function short(d){return d.getDate()+" "+MN[d.getMonth()]}
+function isoWeek(d){var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);var y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/86400000+1)/7)}
+function normReg(s){return s.toUpperCase().replace(/[\s-]+/g,"")}
+function nm(id){return names[id]||"ktoś"}
+function fmtTs(t){if(!t)return "";var d=new Date(t);return short(d)+" "+pad(d.getHours())+":"+pad(d.getMinutes())}
+
+function setStatus(t){$("status").textContent=t}
+
+var expanded={};
+function slotEl(label,hour,key){
+  var el=document.createElement("div");el.className="slot";
+  var l=document.createElement("div");l.className="hr";l.textContent=label;
+  var body=document.createElement("div");body.className="sb";
+  el.appendChild(l);el.appendChild(body);
+  if(hour!==null){el.classList.add("free");el.title="Kliknij, aby dodać zlecenie na "+label;el.onclick=function(){openForm(null,key,hour)}}
+  return {el:el,body:body};
+}
+
+function render(){
+  var mon=weekStart, fri=addDays(mon,4), today=ds(new Date());
+  $("wk").textContent="Tydzień "+isoWeek(mon)+" · "+short(mon)+" – "+short(fri)+" "+fri.getFullYear();
+  var q=normReg($("q").value||"").toLowerCase();
+  var qraw=($("q").value||"").trim().toLowerCase();
+  var g=$("grid"); g.textContent="";
+  for(var i=0;i<5;i++){
+    var d=addDays(mon,i), key=ds(d);
+    var day=document.createElement("section"); day.className="day"+(key===today?" today":"");
+    var h=document.createElement("h2");
+    var l=document.createElement("div"); l.textContent=DN[i]+" "; var sp=document.createElement("span"); sp.textContent=short(d); l.appendChild(sp);
+    var b=document.createElement("button"); b.textContent="+"; b.setAttribute("aria-label","Dodaj zlecenie "+DN[i]); b.onclick=(function(k){return function(){openForm(null,k)}})(key);
+    h.appendChild(l); h.appendChild(b); day.appendChild(h);
+    var all=jobs.filter(function(j){return j.date===key}).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0)});
+    var realDay=day;
+    var renderList=function(list,day){
+    list.forEach(function(j){
+      var c=document.createElement("div"); c.className="job"+(j.done?" done":"");
+      var hay=(j.reg+" "+(j.model||"")+" "+(j.owner||"")+" "+(j.phone||"")+" "+(j.orderNo||"")).toLowerCase();
+      if(qraw&&(hay.indexOf(qraw)>-1||(q&&j.reg.toLowerCase().indexOf(q)>-1)))c.classList.add("hit");
+      var nr=document.createElement("span");nr.className="nr";nr.textContent=j.orderNo?("Nr "+j.orderNo):"";
+      var r=document.createElement("div");var rb=document.createElement("span");rb.className="reg";rb.textContent=(j.done?"✓ ":"")+j.reg;r.appendChild(rb);if(j.model){var md=document.createElement("span");md.className="mdl";md.textContent=j.model;r.appendChild(md)}
+      var w=document.createElement("div");w.className="who";w.textContent=(j.owner||"")+(j.phone?" · "+j.phone:"");
+      c.appendChild(r);c.appendChild(w);
+      var dt=document.createElement("div");dt.className="det";
+      if(j.orderNo){var o=document.createElement("div");o.className="who";o.style.textTransform="none";o.textContent="Nr zlecenia: "+j.orderNo;o.classList.add("noarrow");dt.appendChild(o)}
+      if(j.notes){var n=document.createElement("div");n.className="note";n.textContent=j.notes;dt.appendChild(n)}
+      var m=document.createElement("div");m.className="meta";m.textContent="Wpisał(a): "+nm(j.createdBy)+" · "+fmtTs(j.createdAt);dt.appendChild(m);
+      var eb=document.createElement("button");eb.textContent="Edytuj";eb.onclick=function(ev){ev.stopPropagation();openForm(j)};dt.appendChild(eb);var hb=document.createElement("button");hb.textContent="Historia pojazdu";hb.style.marginLeft="6px";hb.onclick=function(ev){ev.stopPropagation();openHist(j.reg)};dt.appendChild(hb);
+      c.appendChild(dt);
+      if(expanded[j.id])c.classList.add("open");
+      c.onclick=function(ev){ev.stopPropagation();expanded[j.id]=!expanded[j.id];c.classList.toggle("open")};
+      day.appendChild(c);
+    });
+    };
+    var lone=all.filter(function(j){return !(j.hour>=8&&j.hour<=15)});
+    if(lone.length){var ls=slotEl("bez godz.",null,key);renderList(lone,ls.body);realDay.appendChild(ls.el)}
+    for(var hh=8;hh<=15;hh++){
+      var sl=slotEl(hh+":00",hh,key);
+      renderList(all.filter(function(j){return j.hour===this.h},{h:hh}),sl.body);
+      realDay.appendChild(sl.el);
+    }
+    var en=document.createElement("div");en.className="endl";en.textContent="16:00";realDay.appendChild(en);
+    g.appendChild(realDay);
+  }
+}
+
+function fillDays(selected){
+  var s=$("fDate"); s.textContent="";
+  [-7,0,7].forEach(function(off){
+    for(var i=0;i<5;i++){
+      var d=addDays(weekStart,off+i);
+      var o=document.createElement("option"); o.value=ds(d); o.textContent=DN[i]+" "+short(d); s.appendChild(o);
+    }
+  });
+  if(selected&&![].slice.call(s.options).some(function(o){return o.value===selected})){
+    var d=pd(selected),o=document.createElement("option");o.value=selected;o.textContent=short(d)+" (poza tygodniami obok)";s.appendChild(o);
+  }
+  s.value=selected;
+}
+
+function openForm(job,dayKey,hour){
+  editing=job; delArmed=false; $("err").textContent="";
+  $("dTitle").textContent=job?"Edycja zlecenia":"Nowe zlecenie";
+  var def=dayKey||ds(weekStart);
+  if(!job&&!dayKey){var t=new Date(),k=ds(t);var w=t.getDay();if(w===0||w===6)k=ds(mondayOf(addDays(t,2)));
+    var inWeek=false;for(var i=0;i<5;i++)if(ds(addDays(weekStart,i))===k)inWeek=true;def=inWeek?k:ds(weekStart)}
+  fillDays(job?job.date:def);
+  $("fHour").value=job?((job.hour>=8&&job.hour<=15)?String(job.hour):""):String(hour||8);
+  $("fReg").value=job?job.reg:"";$("fModel").value=job?job.model||"":"";$("fOwner").value=job?job.owner||"":"";$("fPhone").value=job?job.phone||"":"";
+  $("fOrder").value=job?job.orderNo||"":"";$("fNotes").value=job?job.notes||"":"";$("fDone").checked=!!(job&&job.done);
+  $("delete").style.display=job?"":"none";$("delete").textContent="Usuń";
+  $("dMeta").textContent=job?("Utworzył(a): "+nm(job.createdBy)+" · "+fmtTs(job.createdAt)+(job.updatedBy?" | Zmienił(a): "+nm(job.updatedBy)+" · "+fmtTs(job.updatedAt):"")):"Wpisujący: zalogowany użytkownik (zapisze się automatycznie)";
+  $("dlg").showModal();
+  if(!job)$("fReg").focus();
+}
+
+async function save(){
+  if(!db){$("err").textContent="Brak połączenia z bazą – spróbuj za chwilę.";return}
+  var reg=normReg($("fReg").value), owner=$("fOwner").value.trim();
+  if(!reg){$("err").textContent="Podaj numer rejestracyjny.";return}
+  if(!owner){$("err").textContent="Podaj imię i nazwisko właściciela.";return}
+  var now=Date.now();
+  var data={reg:reg,model:$("fModel").value.trim().replace(/\S+/g,function(w){return w.charAt(0).toUpperCase()+w.slice(1)}),owner:owner,phone:$("fPhone").value.trim(),orderNo:$("fOrder").value.trim(),notes:$("fNotes").value.trim(),date:$("fDate").value,hour:$("fHour").value===""?null:+$("fHour").value,done:$("fDone").checked};
+  $("save").disabled=true;
+  try{
+    if(editing){data.updatedBy=myId;data.updatedAt=now;await db.collection("zlecenia").doc(editing.id).update(data)}
+    else{data.createdBy=myId;data.createdAt=now;await db.collection("zlecenia").add(data)}
+    $("dlg").close();
+  }catch(e){$("err").textContent="Nie udało się zapisać: "+((e&&e.message)||"błąd")}
+  $("save").disabled=false;
+}
+
+async function del(){
+  if(!editing||!db)return;
+  if(!delArmed){delArmed=true;$("delete").textContent="Na pewno usunąć?";return}
+  try{await db.collection("zlecenia").doc(editing.id).delete();$("dlg").close()}
+  catch(e){$("err").textContent="Nie udało się usunąć."}
+}
+
+async function resolveNames(){
+  if(!user)return;
+  var ids={};jobs.forEach(function(j){[j.createdBy,j.updatedBy].forEach(function(i){if(i&&!(i in names))ids[i]=1})});
+  var list=Object.keys(ids);if(!list.length)return;
+  try{var ps=await user.profiles(list);list.forEach(function(i){names[i]=(ps[i]&&ps[i].name)||""});render()}catch(e){}
+}
+
+$("prev").onclick=function(){weekStart=addDays(weekStart,-7);render()};
+$("next").onclick=function(){weekStart=addDays(weekStart,7);render()};
+$("todayBtn").onclick=function(){weekStart=mondayOf(new Date());render()};
+$("add").onclick=function(){openForm(null)};
+$("q").oninput=render;
+var WD=["Niedziela","Poniedziałek","Wtorek","Środa","Czwartek","Piątek","Sobota"];
+function openHist(v){$("hq").value=v||"";renderHist();if(!$("hdlg").open)$("hdlg").showModal();if(!v)$("hq").focus()}
+function renderHist(){
+  var raw=$("hq").value.trim().toLowerCase(), nr=normReg($("hq").value).toLowerCase();
+  var box=$("hres");box.textContent="";
+  var info=document.createElement("div");info.className="empty";info.style.cssText="color:var(--mute);font-size:13px;margin-top:8px";
+  if(!raw){info.textContent="Wpisz numer rejestracyjny lub model, aby zobaczyć wszystkie zlecenia.";box.appendChild(info);return}
+  var list=jobs.filter(function(j){return j.reg.toLowerCase().indexOf(nr)>-1||(j.model||"").toLowerCase().indexOf(raw)>-1}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(b.hour||0)-(a.hour||0)});
+  info.textContent=list.length?("Znaleziono zleceń: "+list.length+(list.length>100?" (pokazuję 100 najnowszych)":"")+". Kliknij, aby przejść do tygodnia."):"Brak zleceń dla tego numeru lub modelu.";
+  box.appendChild(info);
+  list.slice(0,100).forEach(function(j){
+    var it=document.createElement("div");it.className="hi";
+    var t=document.createElement("div");
+    var rb=document.createElement("span");rb.className="reg";rb.textContent=(j.done?"✓ ":"")+j.reg;t.appendChild(rb);
+    if(j.model){var md=document.createElement("span");md.className="mdl";md.textContent=j.model;t.appendChild(md)}
+    var d=document.createElement("div");d.className="d";var dd=pd(j.date);
+    d.textContent=WD[dd.getDay()]+" "+dd.getDate()+" "+MN[dd.getMonth()]+" "+dd.getFullYear()+((j.hour>=8&&j.hour<=15)?", "+j.hour+":00":"")+(j.orderNo?" · nr zlecenia "+j.orderNo:"");
+    var w=document.createElement("div");w.className="who noarrow";w.style.color="var(--acc)";w.textContent=(j.owner||"")+(j.phone?" · "+j.phone:"");
+    it.appendChild(t);it.appendChild(d);it.appendChild(w);
+    if(j.notes){var n=document.createElement("div");n.className="note";n.textContent=j.notes;it.appendChild(n)}
+    it.onclick=function(){weekStart=mondayOf(pd(j.date));expanded[j.id]=true;$("hdlg").close();render()};
+    box.appendChild(it);
+  });
+}
+$("hist").onclick=function(){openHist("")};
+$("hq").oninput=renderHist;
+$("hclose").onclick=function(){$("hdlg").close()};
+$("save").onclick=save;$("delete").onclick=del;$("cancel").onclick=function(){$("dlg").close()};
+
+render();
+
+var unsub=null, auth=null, fs=null;
+function showAuth(v){
+  $("auth").style.display=v?"flex":"none";
+  if(v){$("aLogin").style.display=v==="login"?"":"none";$("aName").style.display=v==="name"?"":"none";$("aErr").textContent="";$("aMsg").textContent=""}
+}
+function authErr(e){
+  var c=(e&&e.code)||"";
+  if(c.indexOf("invalid-credential")>-1||c.indexOf("wrong-password")>-1||c.indexOf("user-not-found")>-1||c.indexOf("invalid-email")>-1)return "Nieprawidłowy e-mail lub hasło.";
+  if(c.indexOf("too-many-requests")>-1)return "Za dużo prób. Poczekaj chwilę i spróbuj ponownie.";
+  if(c.indexOf("network")>-1)return "Brak połączenia z internetem.";
+  return "Nie udało się zalogować ("+(c||"błąd")+").";
+}
+function startData(){
+  if(unsub)return;
+  setStatus("Łączenie z bazą…");
+  unsub=db.collection("zlecenia").onSnapshot(function(snap){
+    loaded=true;
+    jobs=snap.docs.map(function(d){var x=d.data()||{};x.id=d.id;return x}).filter(function(x){return x.date&&x.reg});
+    setStatus("Połączono · zmiany innych osób widać na bieżąco ("+jobs.length+" zleceń w bazie)");
+    render();resolveNames();if($("hdlg").open)renderHist();
+  },function(e){setStatus("Błąd bazy danych: "+((e&&e.code)||"nieznany"))});
+}
+function stopData(){if(unsub){unsub();unsub=null}jobs=[];render()}
+async function enter(u){
+  myId=u.uid;
+  var snap=await getDoc(doc(fs,"uzytkownicy",u.uid));
+  var nme=snap.exists()?(snap.data().name||""):"";
+  if(!nme){showAuth("name");$("aNm").focus();return}
+  names[myId]=nme;$("me").textContent=nme;
+  showAuth(false);startData();
+}
+function capWords(t){return t.trim().replace(/\S+/g,function(w){return w.charAt(0).toUpperCase()+w.slice(1)})}
+
+try{
+  if(firebaseConfig.apiKey==="WKLEJ_TUTAJ"){
+    showAuth("login");$("aErr").textContent="Brak konfiguracji: wklej dane Firebase na początku pliku index.html.";
+  }else{
+    var fb=initializeApp(firebaseConfig);auth=getAuth(fb);fs=getFirestore(fb);
+    db={collection:function(n){var c=collection(fs,n);return{
+      add:function(d){return addDoc(c,d)},
+      doc:function(id){var r=doc(fs,n,id);return{update:function(d){return updateDoc(r,d)},delete:function(){return deleteDoc(r)}}},
+      onSnapshot:function(cb,eb){return onSnapshot(c,function(s){cb({docs:s.docs.map(function(d){return{id:d.id,data:function(){return d.data()}}})})},eb)}
+    }}};
+    user={profiles:async function(ids){var out={};await Promise.all(ids.map(async function(i){try{var s=await getDoc(doc(fs,"uzytkownicy",i));out[i]=s.exists()?{name:s.data().name}:{}}catch(e){out[i]={}}}));return out}};
+    $("aGo").onclick=function(){
+      $("aErr").textContent="";$("aMsg").textContent="";
+      var m=$("aMail").value.trim(),p=$("aPass").value;
+      if(!m||!p){$("aErr").textContent="Wpisz e-mail i hasło.";return}
+      signInWithEmailAndPassword(auth,m,p).catch(function(e){$("aErr").textContent=authErr(e)});
+    };
+    $("aPass").onkeydown=function(e){if(e.key==="Enter")$("aGo").click()};
+    $("aReset").onclick=function(){
+      var m=$("aMail").value.trim();$("aErr").textContent="";$("aMsg").textContent="";
+      if(!m){$("aErr").textContent="Najpierw wpisz swój e-mail.";return}
+      sendPasswordResetEmail(auth,m).then(function(){$("aMsg").textContent="Jeśli ten e-mail ma konto, wysłaliśmy na niego link do zmiany hasła."}).catch(function(e){$("aErr").textContent=authErr(e)});
+    };
+    $("aNmGo").onclick=async function(){
+      var n=capWords($("aNm").value);
+      if(!n){$("aErr").textContent="Wpisz imię.";return}
+      try{await setDoc(doc(fs,"uzytkownicy",myId),{name:n});enter(auth.currentUser)}
+      catch(e){$("aErr").textContent="Nie udało się zapisać imienia."}
+    };
+    $("aNm").onkeydown=function(e){if(e.key==="Enter")$("aNmGo").click()};
+    $("out").onclick=function(){signOut(auth)};
+    onAuthStateChanged(auth,function(u){
+      if(!u){stopData();myId=null;$("me").textContent="";showAuth("login");return}
+      enter(u).catch(function(){showAuth("login");$("aErr").textContent="Nie udało się pobrać danych konta."});
+    });
+  }
+}catch(e){showAuth("login");$("aErr").textContent="Nie udało się uruchomić aplikacji."}
+})();
+</script>
+</body>
+</html>
