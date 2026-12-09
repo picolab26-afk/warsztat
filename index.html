@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Zlecenia – warsztat</title>
+<title>ZLECENIA – WARSZTAT</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9A%97%3C/text%3E%3C/svg%3E">
 <style>
 :root{--bg:#f5f6f8;--card:#fff;--text:#1d2230;--mute:#6a7185;--line:#dde0e8;--acc:#1f5fd1;--accT:#fff;--done:#e4f4e7;--today:#e8f0fe;--danger:#c0392b;
@@ -68,6 +68,9 @@ label{display:block;font-size:12px;color:var(--mute);margin:10px 0 3px}
 .chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:15px;color:var(--text)}
 .chk input{width:auto}
 #err{color:var(--danger);font-size:13px;margin-top:8px;min-height:1em}
+#foot{text-align:center;font-size:12px;color:var(--mute);padding:8px 12px calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.calw{position:relative;display:inline-block}
+.calw input{position:absolute;left:0;top:100%;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
 #auth{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px}
 #auth .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;width:min(380px,100%)}
 #auth h2{margin:0 0 4px;font-size:19px}
@@ -85,6 +88,7 @@ label{display:block;font-size:12px;color:var(--mute);margin:10px 0 3px}
   <div class="wk" id="wk"></div>
   <button id="next" aria-label="Następny tydzień">›</button>
   <button id="todayBtn">Dziś</button>
+  <span class="calw"><button id="cal" aria-label="Wybierz datę z kalendarza" title="Przejdź do wybranego dnia">📅</button><input type="date" id="calIn" tabindex="-1" aria-hidden="true"></span>
   <div class="sp"></div>
   <input id="q" type="search" placeholder="Szukaj: rejestracja, nazwisko…">
   <span id="me" style="font-size:13px;color:var(--mute)"></span>
@@ -94,6 +98,7 @@ label{display:block;font-size:12px;color:var(--mute);margin:10px 0 3px}
 </header>
 <div id="status">Łączenie z bazą…</div>
 <main id="grid"></main>
+<footer id="foot">picoLab – autor: Izydor Lyko</footer>
 
 <div id="auth">
   <div class="box">
@@ -309,6 +314,16 @@ $("prev").onclick=function(){weekStart=addDays(weekStart,-7);render()};
 $("next").onclick=function(){weekStart=addDays(weekStart,7);render()};
 $("todayBtn").onclick=function(){weekStart=mondayOf(new Date());render()};
 $("add").onclick=function(){openForm(null)};
+$("cal").onclick=function(){
+  var i=$("calIn");i.value=ds(weekStart);
+  try{i.showPicker()}catch(e){i.focus();i.click()}
+};
+$("calIn").onchange=function(){
+  if(!this.value)return;
+  var d=pd(this.value),w=d.getDay();
+  if(w===6)d=addDays(d,2);else if(w===0)d=addDays(d,1);
+  weekStart=mondayOf(d);render();
+};
 $("q").oninput=render;
 var WD=["Niedziela","Poniedziałek","Wtorek","Środa","Czwartek","Piątek","Sobota"];
 function openHist(v){$("hq").value=v||"";renderHist();if(!$("hdlg").open)$("hdlg").showModal();if(!v)$("hq").focus()}
