@@ -94,6 +94,7 @@ label[for="fDate"],#fDate{display:none}
   <input id="q" type="search" placeholder="Szukaj: rejestracja, nazwisko…">
   <span id="me" style="font-size:13px;color:var(--mute)"></span>
   <button id="hist">Historia</button>
+  <button id="exp" title="Pobierz wszystkie zlecenia do pliku Excel (CSV)">Eksport</button>
   <button id="out">Wyloguj</button>
   <button class="pri" id="add">+ Nowe zlecenie</button>
 </header>
@@ -130,7 +131,7 @@ label[for="fDate"],#fDate{display:none}
   <input id="fReg" autocapitalize="characters" autocomplete="off">
   <label for="fModel">Marka i model (np. Toyota Corolla)</label>
   <input id="fModel" autocapitalize="words" autocomplete="off">
-  <label for="fOwner">Imię i nazwisko właściciela *</label>
+  <label for="fOwner">Imię i nazwisko właściciela</label>
   <input id="fOwner" autocomplete="off">
   <label for="fPhone">Telefon</label>
   <input id="fPhone" type="tel" autocomplete="off">
@@ -285,7 +286,6 @@ async function save(){
   if(!db){$("err").textContent="Brak połączenia z bazą – spróbuj za chwilę.";return}
   var reg=normReg($("fReg").value), owner=$("fOwner").value.trim();
   if(!reg){$("err").textContent="Podaj numer rejestracyjny.";return}
-  if(!owner){$("err").textContent="Podaj imię i nazwisko właściciela.";return}
   var now=Date.now();
   var data={reg:reg,model:$("fModel").value.trim().replace(/\S+/g,function(w){return w.charAt(0).toUpperCase()+w.slice(1)}),owner:owner,phone:$("fPhone").value.trim(),orderNo:$("fOrder").value.trim(),notes:$("fNotes").value.trim(),date:$("fDate").value,hour:$("fHour").value===""?null:+$("fHour").value,done:$("fDone").checked};
   $("save").disabled=true;
@@ -351,6 +351,26 @@ function renderHist(){
   });
 }
 $("hist").onclick=function(){openHist("")};
+$("exp").onclick=function(){
+  if(!jobs.length){setStatus("Brak zleceń do wyeksportowania.");return}
+  var cols=["Data","Dzień tygodnia","Godzina","Numer rejestracyjny","Model","Właściciel","Telefon","Numer zlecenia","Uwagi","Wykonane","Wpisał(a)","Data wpisu"];
+  function cell(v){
+    v=(v===null||v===undefined)?"":String(v);
+    if(/^[=@]/.test(v)||/^[+-][^0-9\s]/.test(v))v="'"+v;
+    return '"'+v.replace(/"/g,'""')+'"';
+  }
+  var rows=jobs.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:((a.hour||0)-(b.hour||0))});
+  var out=[cols.map(cell).join(";")];
+  rows.forEach(function(j){
+    var d=pd(j.date),ts=j.createdAt?new Date(j.createdAt):null;
+    out.push([j.date,WD[d.getDay()],(j.hour>=8&&j.hour<=15)?j.hour+":00":"",j.reg,j.model||"",j.owner||"",j.phone||"",j.orderNo||"",j.notes||"",j.done?"tak":"nie",names[j.createdBy]||"",ts?(ds(ts)+" "+pad(ts.getHours())+":"+pad(ts.getMinutes())):""].map(cell).join(";"));
+  });
+  var blob=new Blob(["\ufeff"+out.join("\r\n")],{type:"text/csv;charset=utf-8"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="zlecenia-"+ds(new Date())+".csv";
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  setStatus("Pobrano plik z "+rows.length+" zleceniami.");
+};
 $("hq").oninput=renderHist;
 $("hclose").onclick=function(){$("hdlg").close()};
 $("save").onclick=save;$("delete").onclick=del;$("cancel").onclick=function(){$("dlg").close()};
