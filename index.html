@@ -70,6 +70,8 @@ label{display:block;font-size:12px;color:var(--mute);margin:10px 0 3px}
 #err{color:var(--danger);font-size:13px;margin-top:8px;min-height:1em}
 #foot{text-align:center;font-size:12px;color:var(--mute);padding:8px 12px calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
 label[for="fDate"],#fDate{display:none}
+#out{background:#c62828;border-color:#c62828;color:#fff;font-weight:600}
+#out:hover{background:#a81f1f;border-color:#a81f1f}
 .calw{position:relative;display:inline-block}
 .calw input{position:absolute;left:0;top:100%;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
 #auth{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -178,7 +180,7 @@ const firebaseConfig = {
 
 (function(){
 var DN=["Poniedziałek","Wtorek","Środa","Czwartek","Piątek"];
-var MN=["sty","lut","mar","kwi","maj","cze","lip","sie","wrz","paź","lis","gru"];
+var MN=["STY","LUT","MAR","KWI","MAJ","CZE","LIP","SIE","WRZ","PAŹ","LIS","GRU"];
 var jobs=[], names={}, db=null, user=null, myId=null, weekStart=mondayOf(new Date()), editing=null, delArmed=false, loaded=false;
 var $=function(i){return document.getElementById(i)};
 
