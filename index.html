@@ -72,6 +72,8 @@ label{display:block;font-size:12px;color:var(--mute);margin:10px 0 3px}
 label[for="fDate"],#fDate{display:none}
 #out{background:#c62828;border-color:#c62828;color:#fff;font-weight:600}
 #out:hover{background:#a81f1f;border-color:#a81f1f}
+.job.prio{background:rgba(198,40,40,.13);border-color:rgba(198,40,40,.55);overflow:hidden}
+.pl{background:#c62828;color:#fff;font-weight:800;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;text-align:center;padding:3px 6px;margin:-7px -9px 7px}
 .calw{position:relative;display:inline-block}
 .calw input{position:absolute;left:0;top:100%;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
 #auth{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -145,6 +147,7 @@ label[for="fDate"],#fDate{display:none}
   <select id="fHour"><option value="8">8:00 – 9:00</option><option value="9">9:00 – 10:00</option><option value="10">10:00 – 11:00</option><option value="11">11:00 – 12:00</option><option value="12">12:00 – 13:00</option><option value="13">13:00 – 14:00</option><option value="14">14:00 – 15:00</option><option value="15">15:00 – 16:00</option><option value="">bez godziny</option></select>
   <label for="fNotes">Uwagi – uszkodzenie, co trzeba zrobić</label>
   <textarea id="fNotes" rows="4"></textarea>
+  <label class="chk"><input type="checkbox" id="fPrio"> Priorytet</label>
   <label class="chk"><input type="checkbox" id="fDone"> Zlecenie wykonane</label>
   <div id="err"></div>
   <div class="row">
@@ -224,12 +227,13 @@ function render(){
     var realDay=day;
     var renderList=function(list,day){
     list.forEach(function(j){
-      var c=document.createElement("div"); c.className="job"+(j.done?" done":"");
+      var c=document.createElement("div"); c.className="job"+(j.done?" done":"")+((j.prio&&!j.done)?" prio":"");
       var hay=(j.reg+" "+(j.model||"")+" "+(j.owner||"")+" "+(j.phone||"")+" "+(j.orderNo||"")).toLowerCase();
       if(qraw&&(hay.indexOf(qraw)>-1||(q&&j.reg.toLowerCase().indexOf(q)>-1)))c.classList.add("hit");
       var nr=document.createElement("span");nr.className="nr";nr.textContent=j.orderNo?("Nr "+j.orderNo):"";
       var r=document.createElement("div");var rb=document.createElement("span");rb.className="reg";rb.textContent=(j.done?"✓ ":"")+j.reg;r.appendChild(rb);if(j.model){var md=document.createElement("span");md.className="mdl";md.textContent=j.model;r.appendChild(md)}
       var w=document.createElement("div");w.className="who";w.textContent=(j.owner||"")+(j.phone?" · "+j.phone:"");
+      if(j.prio&&!j.done){var pl=document.createElement("div");pl.className="pl";pl.textContent="PRIORYTET";c.appendChild(pl)}
       c.appendChild(r);c.appendChild(w);
       var dt=document.createElement("div");dt.className="det";
       if(j.orderNo){var o=document.createElement("div");o.className="who";o.style.textTransform="none";o.textContent="Nr zlecenia: "+j.orderNo;o.classList.add("noarrow");dt.appendChild(o)}
@@ -277,7 +281,7 @@ function openForm(job,dayKey,hour){
   fillDays(job?job.date:def);
   $("fHour").value=job?((job.hour>=8&&job.hour<=15)?String(job.hour):""):String(hour||8);
   $("fReg").value=job?job.reg:"";$("fModel").value=job?job.model||"":"";$("fOwner").value=job?job.owner||"":"";$("fPhone").value=job?job.phone||"":"";
-  $("fOrder").value=job?job.orderNo||"":"";$("fNotes").value=job?job.notes||"":"";$("fDone").checked=!!(job&&job.done);
+  $("fOrder").value=job?job.orderNo||"":"";$("fNotes").value=job?job.notes||"":"";$("fDone").checked=!!(job&&job.done);$("fPrio").checked=!!(job&&job.prio);
   $("delete").style.display=job?"":"none";$("delete").textContent="Usuń";
   $("dMeta").textContent=job?("Utworzył(a): "+nm(job.createdBy)+" · "+fmtTs(job.createdAt)+(job.updatedBy?" | Zmienił(a): "+nm(job.updatedBy)+" · "+fmtTs(job.updatedAt):"")):"Wpisujący: zalogowany użytkownik (zapisze się automatycznie)";
   $("dlg").showModal();
@@ -289,7 +293,7 @@ async function save(){
   var reg=normReg($("fReg").value), owner=$("fOwner").value.trim();
   if(!reg){$("err").textContent="Podaj numer rejestracyjny.";return}
   var now=Date.now();
-  var data={reg:reg,model:$("fModel").value.trim().replace(/\S+/g,function(w){return w.charAt(0).toUpperCase()+w.slice(1)}),owner:owner,phone:$("fPhone").value.trim(),orderNo:$("fOrder").value.trim(),notes:$("fNotes").value.trim(),date:$("fDate").value,hour:$("fHour").value===""?null:+$("fHour").value,done:$("fDone").checked};
+  var data={reg:reg,model:$("fModel").value.trim().replace(/\S+/g,function(w){return w.charAt(0).toUpperCase()+w.slice(1)}),owner:owner,phone:$("fPhone").value.trim(),orderNo:$("fOrder").value.trim(),notes:$("fNotes").value.trim(),date:$("fDate").value,hour:$("fHour").value===""?null:+$("fHour").value,done:$("fDone").checked,prio:$("fPrio").checked};
   $("save").disabled=true;
   try{
     if(editing){data.updatedBy=myId;data.updatedAt=now;await db.collection("zlecenia").doc(editing.id).update(data)}
@@ -355,7 +359,7 @@ function renderHist(){
 $("hist").onclick=function(){openHist("")};
 $("exp").onclick=function(){
   if(!jobs.length){setStatus("Brak zleceń do wyeksportowania.");return}
-  var cols=["Data","Dzień tygodnia","Godzina","Numer rejestracyjny","Model","Właściciel","Telefon","Numer zlecenia","Uwagi","Wykonane","Wpisał(a)","Data wpisu"];
+  var cols=["Data","Dzień tygodnia","Godzina","Numer rejestracyjny","Model","Właściciel","Telefon","Numer zlecenia","Uwagi","Wykonane","Priorytet","Wpisał(a)","Data wpisu"];
   function cell(v){
     v=(v===null||v===undefined)?"":String(v);
     if(/^[=@]/.test(v)||/^[+-][^0-9\s]/.test(v))v="'"+v;
@@ -365,7 +369,7 @@ $("exp").onclick=function(){
   var out=[cols.map(cell).join(";")];
   rows.forEach(function(j){
     var d=pd(j.date),ts=j.createdAt?new Date(j.createdAt):null;
-    out.push([j.date,WD[d.getDay()],(j.hour>=8&&j.hour<=15)?j.hour+":00":"",j.reg,j.model||"",j.owner||"",j.phone||"",j.orderNo||"",j.notes||"",j.done?"tak":"nie",names[j.createdBy]||"",ts?(ds(ts)+" "+pad(ts.getHours())+":"+pad(ts.getMinutes())):""].map(cell).join(";"));
+    out.push([j.date,WD[d.getDay()],(j.hour>=8&&j.hour<=15)?j.hour+":00":"",j.reg,j.model||"",j.owner||"",j.phone||"",j.orderNo||"",j.notes||"",j.done?"tak":"nie",j.prio?"tak":"nie",names[j.createdBy]||"",ts?(ds(ts)+" "+pad(ts.getHours())+":"+pad(ts.getMinutes())):""].map(cell).join(";"));
   });
   var blob=new Blob(["\ufeff"+out.join("\r\n")],{type:"text/csv;charset=utf-8"});
   var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="zlecenia-"+ds(new Date())+".csv";
