@@ -84,6 +84,11 @@ label[for="fDate"],#fDate{display:none}
 #ltab tr.p td{background:rgba(198,40,40,.12)}
 #ltab tr.d td{background:var(--done)}
 #ltab td.n{min-width:200px;white-space:pre-wrap;overflow-wrap:anywhere}
+.hn{font-size:12px;font-weight:700;color:var(--danger);margin:-2px 0 6px}
+.day.hol{background:rgba(198,40,40,.10);border-color:rgba(198,40,40,.5)}
+.mv{display:none;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.mv input{width:auto}
+.mv .meta{flex-basis:100%;margin:0;color:var(--danger)}
 .calw{position:relative;display:inline-block}
 .calw input{position:absolute;left:0;top:100%;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
 #auth{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -220,6 +225,29 @@ function fmtTs(t){if(!t)return "";var d=new Date(t);return short(d)+" "+pad(d.ge
 
 function setStatus(t){$("status").textContent=t}
 
+var holCache={};
+function easter(y){var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
+function holidays(y){
+  if(holCache[y])return holCache[y];
+  var o={},E=easter(y);
+  function add(d,n){o[ds(d)]=n}
+  add(new Date(y,0,1),"Nowy Rok");
+  add(new Date(y,0,6),"Trzech Króli");
+  add(E,"Wielkanoc");
+  add(addDays(E,1),"Poniedziałek Wielkanocny");
+  add(new Date(y,4,1),"Święto Pracy");
+  add(new Date(y,4,3),"Święto Konstytucji 3 Maja");
+  add(addDays(E,49),"Zielone Świątki");
+  add(addDays(E,60),"Boże Ciało");
+  add(new Date(y,7,15),"Wniebowzięcie NMP");
+  add(new Date(y,10,1),"Wszystkich Świętych");
+  add(new Date(y,10,11),"Święto Niepodległości");
+  add(new Date(y,11,24),"Wigilia");
+  add(new Date(y,11,25),"Boże Narodzenie");
+  add(new Date(y,11,26),"Drugi dzień Świąt");
+  holCache[y]=o;return o;
+}
+function holName(key){return holidays(+key.slice(0,4))[key]||""}
 var expanded={};
 function slotEl(label,hour,key){
   var el=document.createElement("div");el.className="slot";
@@ -239,11 +267,12 @@ function render(){
   var g=$("grid"); g.textContent="";
   for(var i=0;i<5;i++){
     var d=addDays(mon,i), key=ds(d);
-    var day=document.createElement("section"); day.className="day"+(key===today?" today":"");
+    var hn=holName(key);var day=document.createElement("section"); day.className="day"+(key===today?" today":"")+(hn?" hol":"");
     var h=document.createElement("h2");
     var l=document.createElement("div"); l.textContent=DN[i]+" "; var sp=document.createElement("span"); sp.textContent=short(d); l.appendChild(sp);
     var b=document.createElement("button"); b.textContent="+"; b.setAttribute("aria-label","Dodaj zlecenie "+DN[i]); b.onclick=(function(k){return function(){openForm(null,k)}})(key);
     h.appendChild(l); h.appendChild(b); day.appendChild(h);
+    if(hn){var hl=document.createElement("div");hl.className="hn";hl.textContent=hn;day.appendChild(hl)}
     var all=jobs.filter(function(j){return j.date===key}).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0)});
     var realDay=day;
     var renderList=function(list,day){
@@ -261,6 +290,26 @@ function render(){
       if(j.notes){var n=document.createElement("div");n.className="note";n.textContent=j.notes;dt.appendChild(n)}
       var m=document.createElement("div");m.className="meta";m.textContent="Wpisał(a): "+nm(j.createdBy)+" · "+fmtTs(j.createdAt);dt.appendChild(m);
       var eb=document.createElement("button");eb.textContent="Edytuj";eb.onclick=function(ev){ev.stopPropagation();openForm(j)};dt.appendChild(eb);var hb=document.createElement("button");hb.textContent="Historia pojazdu";hb.style.marginLeft="6px";hb.onclick=function(ev){ev.stopPropagation();openHist(j.reg)};dt.appendChild(hb);
+      var mvb=document.createElement("button");mvb.textContent="Przesuń termin";mvb.style.marginLeft="6px";
+      var mv=document.createElement("div");mv.className="mv";
+      var mi=document.createElement("input");mi.type="date";mi.value=j.date;
+      var mg=document.createElement("button");mg.className="pri";mg.textContent="Przenieś";
+      var mm=document.createElement("div");mm.className="meta";
+      mv.appendChild(mi);mv.appendChild(mg);mv.appendChild(mm);
+      mv.onclick=function(ev){ev.stopPropagation()};
+      mvb.onclick=function(ev){ev.stopPropagation();mv.style.display=(mv.style.display==="flex")?"none":"flex"};
+      mg.onclick=async function(ev){
+        ev.stopPropagation();mm.textContent="";
+        var v=mi.value;if(!v){mm.textContent="Wybierz datę.";return}
+        var nd=pd(v),wd=nd.getDay();
+        if(wd===0||wd===6){mm.textContent="Wybierz dzień roboczy (poniedziałek–piątek).";return}
+        if(v===j.date){mm.textContent="To jest już ten dzień.";return}
+        try{
+          await db.collection("zlecenia").doc(j.id).update({date:v,updatedBy:myId,updatedAt:Date.now()});
+          weekStart=mondayOf(nd);expanded[j.id]=true;render();
+        }catch(e){mm.textContent="Nie udało się przenieść zlecenia."}
+      };
+      dt.appendChild(mvb);dt.appendChild(mv);
       c.appendChild(dt);
       if(expanded[j.id])c.classList.add("open");
       c.onclick=function(ev){ev.stopPropagation();expanded[j.id]=!expanded[j.id];c.classList.toggle("open")};
