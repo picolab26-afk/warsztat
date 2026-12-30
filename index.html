@@ -6,99 +6,117 @@
 <title>Dziennik zleceń – warsztat</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9A%97%3C/text%3E%3C/svg%3E">
 <style>
-:root{--bg:#f5f6f8;--card:#fff;--text:#1d2230;--mute:#6a7185;--line:#dde0e8;--acc:#1f5fd1;--accT:#fff;--done:#e4f4e7;--today:#e8f0fe;--danger:#c0392b;
+:root{--bg:#f4f5f7;--card:#fff;--text:#1d2230;--mute:#6a7185;--line:#dde0e8;--acc:#1f5fd1;--accBg:#e8f0fe;--red:#c62828;--redBg:rgba(198,40,40,.10);--redLn:rgba(198,40,40,.5);
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171f;--card:#1e222d;--text:#e7e9ef;--mute:#98a0b5;--line:#323848;--acc:#6b9bff;--accT:#0d1220;--done:#1d3326;--today:#1c2740;--danger:#ff7a6b;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#14171f;--card:#1e222d;--text:#e7e9ef;--mute:#98a0b5;--line:#323848;--acc:#6b9bff;--accT:#0d1220;--done:#1d3326;--today:#1c2740;--danger:#ff7a6b;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171f;--card:#1e222d;--text:#e7e9ef;--mute:#98a0b5;--line:#323848;--acc:#6b9bff;--accBg:#1c2740;--red:#ff7a6b;--redBg:rgba(255,122,107,.12);--redLn:rgba(255,122,107,.5);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171f;--card:#1e222d;--text:#e7e9ef;--mute:#98a0b5;--line:#323848;--acc:#6b9bff;--accBg:#1c2740;--red:#ff7a6b;--redBg:rgba(255,122,107,.12);--redLn:rgba(255,122,107,.5);color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
-h1{font-size:17px;margin:0 8px 0 0}
-.wk{font-weight:600;min-width:150px;text-align:center}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+h1{font-size:17px;margin:0 6px 0 0}
 button,input,select,textarea{font:inherit;color:var(--text)}
-button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
-button.pri{background:var(--acc);color:var(--accT);border-color:var(--acc);font-weight:600}
-button.del{color:var(--danger)}
-input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:40px}
+button.pri{background:var(--text);color:var(--card);border-color:var(--text);font-weight:600}
+button.sm{min-height:32px;padding:4px 10px;font-size:13px}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%}
+.wk{font-weight:600;min-width:170px;text-align:center}
 .sp{flex:1}
-#q{max-width:200px}
-#status{font-size:12px;color:var(--mute);padding:4px 12px}
-#grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:8px 12px 40px}
-@media (max-width:820px){#grid{grid-template-columns:1fr}}
-.day{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:120px}
-.day.today{background:var(--today);border-color:var(--acc)}
-.day h2{font-size:14px;margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}
-.day h2 span{color:var(--mute);font-weight:400}
-.day h2 button{padding:2px 9px;font-size:16px;line-height:1.2}
-.job{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;margin-bottom:6px;cursor:pointer}
-.job.done{background:var(--done)}
-.job.hit{outline:2px solid var(--acc)}
-.reg{display:inline-block;color:var(--acc);border:2px solid var(--text);border-radius:6px;padding:1px 7px;background:var(--card);font-weight:800;font-size:15px;letter-spacing:.5px;text-transform:uppercase;max-width:100%;overflow-wrap:anywhere}
-.nr{float:right;color:var(--mute);font-size:12px}
-.who{color:var(--acc);font-size:13px;font-weight:800;text-transform:uppercase;margin-top:4px;overflow-wrap:anywhere}
-.who::after{content:" \25BE";color:var(--mute);font-weight:400}
-.job.open .who::after{content:" \25B4"}
-.mdl{display:inline-block;margin-left:6px;font-size:13px;font-weight:600;text-transform:capitalize;overflow-wrap:anywhere}
-.det{display:none;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}
-.job.open .det{display:block}
-.det button{margin-top:6px;padding:4px 10px;font-size:13px}
-.who.noarrow::after{content:none!important}
-.who.noarrow{color:var(--text)}
-.note{font-size:13px;color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere;margin-top:2px}
-.meta{font-size:11px;color:var(--mute);margin-top:3px}
-.slot{display:grid;grid-template-columns:40px minmax(0,1fr);gap:6px;border-top:1px solid var(--line);padding:4px 0;min-height:36px}
-.slot .hr{font-size:12px;font-weight:600;color:var(--mute);padding-top:3px}
-.slot .sb{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}
-.slot .sb .job{margin-bottom:0;flex:1 1 100px;min-width:0}
-.slot .sb .job.open{flex-basis:100%}
-.slot.free{cursor:pointer}
-.slot.free:hover{background:var(--bg)}
-.slot.free .sb:empty::after{content:"+";color:var(--mute);opacity:.5;font-size:13px}
-.hi{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:8px;cursor:pointer;background:var(--bg)}
-.hi:hover{border-color:var(--acc)}
-.hi .d{font-size:12px;color:var(--mute);margin:3px 0}
-#hres{max-height:55vh;overflow-y:auto}
-.endl{border-top:1px solid var(--line);font-size:12px;font-weight:600;color:var(--mute);padding-top:3px;padding-left:2px}
-dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);width:min(460px,94vw);padding:16px}
-dialog::backdrop{background:rgba(0,0,0,.45)}
-label{display:block;font-size:12px;color:var(--mute);margin:10px 0 3px}
-.row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
-.chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:15px;color:var(--text)}
-.chk input{width:auto}
-#err{color:var(--danger);font-size:13px;margin-top:8px;min-height:1em}
-#foot{text-align:center;font-size:12px;color:var(--mute);padding:8px 12px calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
-label[for="fDate"],#fDate{display:none}
-#out{background:#c62828;border-color:#c62828;color:#fff;font-weight:600}
-#out:hover{background:#a81f1f;border-color:#a81f1f}
-.job.prio{background:rgba(198,40,40,.13);border-color:rgba(198,40,40,.55);overflow:hidden}
-.pl{background:#c62828;color:#fff;font-weight:800;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;text-align:center;padding:3px 6px;margin:-7px -9px 7px}
-#ldlg{width:min(1100px,96vw)}
-#lwrap{max-height:60vh;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:8px}
-#ltab{border-collapse:collapse;width:100%;font-size:13px}
-#ltab th{position:sticky;top:0;background:var(--card);text-align:left;padding:6px 8px;border-bottom:2px solid var(--line);white-space:nowrap}
-#ltab td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-#ltab tr.r{cursor:pointer}
-#ltab tr.r:hover td{background:var(--bg)}
-#ltab tr.p td{background:rgba(198,40,40,.12)}
-#ltab tr.d td{background:var(--done)}
-#ltab td.n{min-width:200px;white-space:pre-wrap;overflow-wrap:anywhere}
-.hn{font-size:12px;font-weight:700;color:var(--danger);margin:-2px 0 6px}
-.day.hol{background:rgba(198,40,40,.10);border-color:rgba(198,40,40,.5)}
-.mv{display:none;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
-.mv input{width:auto}
-.mv .meta{flex-basis:100%;margin:0;color:var(--danger)}
+#q{max-width:210px}
 .calw{position:relative;display:inline-block}
 .calw input{position:absolute;left:0;top:100%;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
+#info{font-size:12px;color:var(--mute);padding:6px 12px}
+main{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:12px;padding:6px 12px 24px;align-items:start}
+@media (max-width:860px){main{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.panel h2{margin:0;font-size:22px}
+.sub{font-size:13px;color:var(--mute)}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
+.pill{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px}
+.pill.r{background:var(--redBg);border-color:var(--redLn);color:var(--red);font-weight:600}
+.hol{color:var(--red);font-weight:700;font-size:13px}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;margin-top:10px}
+.hr{font-size:13px;font-weight:600;color:var(--mute);padding-top:10px}
+.job{border:1px solid var(--line);border-radius:10px;background:var(--bg);overflow:hidden;cursor:pointer}
+.job.prio{background:var(--redBg);border-color:var(--redLn)}
+.pl{background:var(--red);color:#fff;font-weight:800;font-size:12px;letter-spacing:1.5px;text-align:center;padding:3px}
+:root{--grn:#2e7d32;--grnBg:rgba(46,125,50,.14);--grnLn:rgba(46,125,50,.55)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--grn:#6fcf7f;--grnBg:rgba(111,207,127,.14);--grnLn:rgba(111,207,127,.5)}}
+:root[data-theme="dark"]{--grn:#6fcf7f;--grnBg:rgba(111,207,127,.14);--grnLn:rgba(111,207,127,.5)}
+.job.done{background:var(--grnBg);border-color:var(--grnLn)}
+.dl{background:#2e7d32;color:#fff;font-weight:800;font-size:12px;letter-spacing:1.5px;text-align:center;padding:3px}
+.dk{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;font-weight:600;cursor:pointer}
+.dk input{width:20px;height:20px;margin:0;padding:0;flex:none;accent-color:#2e7d32}
+.pill.g{background:var(--grnBg);border-color:var(--grnLn);color:var(--grn);font-weight:600}
+.ch.done{background:var(--grnBg);border-color:var(--grnLn)}
+.lw tr.g td{background:var(--grnBg)}
+.jb{padding:9px 11px}
+.reg,.lw .rg{display:inline-flex;align-items:stretch;border:2px solid #111;border-radius:6px;background:#fff;color:#111;font-weight:800;font-size:17px;line-height:1.35;letter-spacing:1.5px;text-transform:uppercase;overflow:hidden;vertical-align:middle;padding:0 8px 0 0;white-space:nowrap}
+.reg::before,.lw .rg::before{content:"PL";background:#1a4ba3;color:#fff;font-size:9px;font-weight:700;letter-spacing:0;display:flex;align-items:flex-end;justify-content:center;padding:0 4px 2px;margin-right:6px}
+.lw .rg{font-size:13px;border-width:1.5px;border-radius:5px}
+.reg.sm{font-size:12px;letter-spacing:1px;border-width:1.5px;border-radius:4px;padding-right:6px}
+.reg.sm::before{font-size:7px;padding:0 3px 1px;margin-right:4px}
+.mdl{margin-left:8px;font-weight:600;text-transform:capitalize}
+.who{font-size:13px;font-weight:800;text-transform:uppercase;color:var(--acc);margin-top:4px;overflow-wrap:anywhere}
+.det{display:none;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:13px}
+.job.open .det{display:block}
+.note{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--mute);margin-bottom:6px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.mv{display:none;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.mv input{width:auto}
+.err{color:var(--red);font-size:12px;flex-basis:100%}
+.empty{color:var(--mute);padding:14px 4px;font-size:14px}
+.week{display:flex;flex-direction:column;gap:8px}
+.dr{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:76px;cursor:pointer}
+.dr.sel{border:2px solid var(--acc);background:var(--accBg)}
+.dr.hl{background:var(--redBg);border-color:var(--redLn)}
+.dn{font-size:12px;color:var(--mute)}
+.dd{font-size:20px;font-weight:700}
+.cs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ch{border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:13px;background:var(--card);display:inline-flex;gap:6px;align-items:center}
+.ch.prio{background:var(--redBg);border-color:var(--redLn);color:var(--red);font-weight:600}
+.lb{height:5px;border-radius:3px;background:var(--bg);margin-top:8px}
+.lb div{height:5px;border-radius:3px;background:var(--mute)}
+.dr.sel .lb{background:var(--card)}.dr.sel .lb div{background:var(--acc)}
+.lst{padding:0 12px 24px}
+.lst h3{margin:4px 0 8px;font-size:16px}
+.lw{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.lw table{border-collapse:collapse;width:100%;min-width:820px;font-size:13px}
+.lw th{position:sticky;top:0;z-index:2;background:var(--card);text-align:left;padding:8px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+.lw td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.lw tr.r{cursor:pointer}
+.lw tr.r:hover td{background:var(--bg)}
+.lw tr.p td{background:var(--redBg)}
+.lw tr.s td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
+.lw td.n{min-width:220px;white-space:pre-wrap;overflow-wrap:anywhere}
+
+#out{background:#c62828;border-color:#c62828;color:#fff;font-weight:600}
+#me{font-size:13px;color:var(--mute)}
 #auth{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px}
 #auth .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;width:min(380px,100%)}
 #auth h2{margin:0 0 4px;font-size:19px}
 #auth p{margin:0 0 6px;color:var(--mute);font-size:13px}
 #auth .box button.pri{width:100%;margin-top:14px;padding:10px}
-#auth .lnk{border:0;background:none;color:var(--acc);padding:8px 0 0;font-size:13px;width:auto}
-#aErr{color:var(--danger);font-size:13px;margin-top:8px;min-height:1em}
+#auth .lnk{border:0;background:none;color:var(--acc);padding:8px 0 0;font-size:13px;min-height:0}
+#aErr{color:var(--red);font-size:13px;margin-top:8px;min-height:1em}
 #aMsg{color:var(--mute);font-size:13px;margin-top:6px}
+.hi{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:8px;cursor:pointer;background:var(--bg)}
+.hi:hover{border-color:var(--acc)}
+.hi .d{font-size:12px;color:var(--mute);margin:3px 0}
+#hres{max-height:55vh;overflow-y:auto}
+.plate{display:flex;align-items:stretch;border:2px solid #111;border-radius:8px;background:#fff;overflow:hidden;height:58px;max-width:300px}
+.plate .eu{background:#1a4ba3;color:#fff;font-size:12px;font-weight:700;width:34px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;flex:none}
+.plate input{flex:1;min-width:0;border:0;border-radius:0;background:#fff;color:#111;font-size:28px;font-weight:800;letter-spacing:3px;text-align:center;text-transform:uppercase;padding:0 8px}
+.plate input::placeholder{color:#b5b9c4;font-weight:600}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);width:min(460px,94vw);padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+label{display:block;font-size:12px;color:var(--mute);margin:10px 0 3px}
+.chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:15px;color:var(--text)}
+.chk input{width:auto}
+.fr{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+#ferr{color:var(--red);font-size:13px;min-height:1em;margin-top:8px}
+footer{text-align:center;font-size:12px;color:var(--mute);padding:8px 12px 16px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -107,89 +125,61 @@ label[for="fDate"],#fDate{display:none}
   <button id="prev" aria-label="Poprzedni tydzień">‹</button>
   <div class="wk" id="wk"></div>
   <button id="next" aria-label="Następny tydzień">›</button>
-  <button id="todayBtn">Dziś</button>
-  <span class="calw"><button id="cal" aria-label="Wybierz datę z kalendarza" title="Przejdź do wybranego dnia">📅</button><input type="date" id="calIn" tabindex="-1" aria-hidden="true"></span>
+  <button id="today">Dziś</button>
+  <span class="calw"><button id="cal" aria-label="Wybierz datę">📅</button><input type="date" id="calIn" tabindex="-1" aria-hidden="true"></span>
   <div class="sp"></div>
   <input id="q" type="search" placeholder="Szukaj: rejestracja, nazwisko…">
-  <span id="me" style="font-size:13px;color:var(--mute)"></span>
   <button id="hist">Historia</button>
-  <button id="lst">Lista zleceń</button>
   <button id="exp" title="Pobierz wszystkie zlecenia do pliku Excel (CSV)">Eksport</button>
+  <span id="me"></span>
   <button id="out">Wyloguj</button>
   <button class="pri" id="add">+ Nowe zlecenie</button>
 </header>
-<div id="status">Łączenie z bazą…</div>
-<main id="grid"></main>
-<footer id="foot">picoLAB – autor: Izydor Lyko</footer>
-
-<div id="auth">
-  <div class="box">
-    <div id="aLogin">
-      <h2>WARSZTAT – DZIENNIK ZLECEŃ</h2>
-      <p>Zaloguj się, aby zobaczyć i dodawać zlecenia.</p>
-      <label for="aMail">E-mail</label>
-      <input id="aMail" type="email" autocomplete="username">
-      <label for="aPass">Hasło</label>
-      <input id="aPass" type="password" autocomplete="current-password">
-      <button class="pri" id="aGo">Zaloguj</button>
-      <button class="lnk" id="aReset">Nie pamiętam hasła</button>
-    </div>
-    <div id="aName" style="display:none">
-      <h2>Jak masz na imię?</h2>
-      <p>Imię pojawi się przy zleceniach, które wpiszesz. Pytamy tylko raz.</p>
-      <label for="aNm">Imię</label>
-      <input id="aNm" autocomplete="given-name">
-      <button class="pri" id="aNmGo">Zapisz i wejdź</button>
-    </div>
-    <div id="aErr"></div><div id="aMsg"></div>
-  </div>
-</div>
-
-<dialog id="dlg">
-  <div id="dTitle" style="font-weight:700;font-size:17px"></div>
-  <label for="fReg">Numer rejestracyjny *</label>
-  <input id="fReg" autocapitalize="characters" autocomplete="off">
-  <label for="fModel">Marka i model (np. Toyota Corolla)</label>
-  <input id="fModel" autocapitalize="words" autocomplete="off">
-  <label for="fOwner">Imię i nazwisko właściciela</label>
-  <input id="fOwner" autocomplete="off">
-  <label for="fPhone">Telefon</label>
-  <input id="fPhone" type="tel" autocomplete="off">
-  <label for="fOrder">Numer zlecenia (można uzupełnić później)</label>
-  <input id="fOrder" autocomplete="off">
-  <label for="fDate">Dzień (pon–pt)</label>
-  <select id="fDate"></select>
-  <label for="fHour">Godzina (8:00–16:00)</label>
-  <select id="fHour"><option value="8">8:00 – 9:00</option><option value="9">9:00 – 10:00</option><option value="10">10:00 – 11:00</option><option value="11">11:00 – 12:00</option><option value="12">12:00 – 13:00</option><option value="13">13:00 – 14:00</option><option value="14">14:00 – 15:00</option><option value="15">15:00 – 16:00</option><option value="">bez godziny</option></select>
-  <label for="fNotes">Uwagi – uszkodzenie, co trzeba zrobić</label>
-  <textarea id="fNotes" rows="4"></textarea>
-  <label class="chk"><input type="checkbox" id="fPrio"> Priorytet</label>
-  <label class="chk"><input type="checkbox" id="fDone"> Zlecenie wykonane</label>
-  <div id="err"></div>
-  <div class="row">
-    <button class="pri" id="save">Zapisz</button>
-    <button id="cancel">Anuluj</button>
-    <div class="sp"></div>
-    <button class="del" id="delete">Usuń</button>
-  </div>
-  <div class="meta" id="dMeta"></div>
-</dialog>
-
-<dialog id="ldlg">
-  <div style="font-weight:700;font-size:17px">Lista zleceń</div>
-  <label for="lq">Szukaj po numerze rejestracyjnym</label>
-  <input id="lq" autocomplete="off" placeholder="np. RZ 12345">
-  <div id="lcount" style="font-size:13px;color:var(--mute);margin-top:8px"></div>
-  <div id="lwrap"><table id="ltab"></table></div>
-  <div class="row"><button id="lclose">Zamknij</button></div>
-</dialog>
+<div id="info"></div>
+<main><section class="panel" id="panel"></section><section class="week" id="week"></section></main>
+<section class="lst"><h3 id="lh"></h3><div class="lw" id="lw"></div></section>
+<footer>picoLAB – autor: Izydor Lyko</footer>
 
 <dialog id="hdlg">
   <div style="font-weight:700;font-size:17px">Historia zleceń</div>
   <label for="hq">Numer rejestracyjny lub model</label>
   <input id="hq" autocomplete="off" placeholder="np. KT12345 albo Toyota Corolla">
   <div id="hres"></div>
-  <div class="row"><button id="hclose">Zamknij</button></div>
+  <div class="fr"><button id="hclose">Zamknij</button></div>
+</dialog>
+<div id="auth">
+  <div class="box">
+    <div id="aLogin">
+      <h2>WARSZTAT – DZIENNIK ZLECEŃ</h2>
+      <p>Zaloguj się, aby zobaczyć i dodawać zlecenia.</p>
+      <label for="aMail">E-mail</label><input id="aMail" type="email" autocomplete="username">
+      <label for="aPass">Hasło</label><input id="aPass" type="password" autocomplete="current-password">
+      <button class="pri" id="aGo">Zaloguj</button>
+      <button class="lnk" id="aReset">Nie pamiętam hasła</button>
+    </div>
+    <div id="aName" style="display:none">
+      <h2>Jak masz na imię?</h2>
+      <p>Imię pojawi się przy zleceniach, które wpiszesz. Pytamy tylko raz.</p>
+      <label for="aNm">Imię</label><input id="aNm" autocomplete="given-name">
+      <button class="pri" id="aNmGo">Zapisz i wejdź</button>
+    </div>
+    <div id="aErr"></div><div id="aMsg"></div>
+  </div>
+</div>
+<dialog id="dlg">
+  <div id="dT" style="font-weight:700;font-size:17px"></div>
+  <label for="fReg">Numer rejestracyjny *</label>
+  <div class="plate"><span class="eu">PL</span><input id="fReg" autocomplete="off" maxlength="12" placeholder="RZ 12345"></div>
+  <label for="fModel">Marka i model</label><input id="fModel" autocomplete="off">
+  <label for="fOwner">Zleceniodawca (imię, nazwisko, towarzystwo ubezpieczeniowe, etc.)</label><input id="fOwner" autocomplete="off" placeholder="np. Jan Kowalski, PZU">
+  <label for="fPhone">Telefon</label><input id="fPhone" type="tel" autocomplete="off">
+  <label for="fOrder">Numer zlecenia</label><input id="fOrder" autocomplete="off">
+  <label for="fHour">Godzina</label><select id="fHour"></select>
+  <label for="fNotes">Uwagi</label><textarea id="fNotes" rows="3"></textarea>
+  <label class="chk"><input type="checkbox" id="fPrio"> Priorytet</label>
+  <label class="chk"><input type="checkbox" id="fDone"> Wykonano</label>
+  <div id="ferr"></div>
+  <div class="fr"><button class="pri" id="save">Zapisz</button><button id="cancel">Anuluj</button><div class="sp"></div><button id="del" style="color:var(--red)">Usuń</button></div>
 </dialog>
 
 <script type="module">
@@ -197,7 +187,7 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase
 import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,collection,doc,addDoc,updateDoc,deleteDoc,getDoc,setDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-/* ===== TU WKLEJ DANE Z FIREBASE (instrukcja, krok 3) ===== */
+/* ===== TU WKLEJ DANE Z FIREBASE (instrukcja, krok 4) ===== */
 const firebaseConfig = {
   apiKey: "AIzaSyAN2jZY1tP6esmKqSI_N_8k4VZXtc2UO5c",
   authDomain: "warsztat-zlecenia-ce7de.firebaseapp.com",
@@ -207,348 +197,216 @@ const firebaseConfig = {
 /* ========================================================= */
 
 (function(){
-var DN=["Poniedziałek","Wtorek","Środa","Czwartek","Piątek"];
+var DN=["Poniedziałek","Wtorek","Środa","Czwartek","Piątek"],DS=["Pn","Wt","Śr","Cz","Pt"],WD=["niedziela","poniedziałek","wtorek","środa","czwartek","piątek","sobota"];
 var MN=["STY","LUT","MAR","KWI","MAJ","CZE","LIP","SIE","WRZ","PAŹ","LIS","GRU"];
-var jobs=[], names={}, db=null, user=null, myId=null, weekStart=mondayOf(new Date()), editing=null, delArmed=false, loaded=false;
 var $=function(i){return document.getElementById(i)};
-
 function pad(n){return n<10?"0"+n:""+n}
 function ds(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
 function pd(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
 function addDays(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x}
-function mondayOf(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());var w=x.getDay();x.setDate(x.getDate()+(w===0?-6:1-w));return x}
+function mondayOf(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()),w=x.getDay();x.setDate(x.getDate()+(w===0?-6:1-w));return x}
 function short(d){return d.getDate()+" "+MN[d.getMonth()]}
-function isoWeek(d){var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);var y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/86400000+1)/7)}
+function isoWeek(d){var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);var y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/86400000+1)/7)}
 function normReg(s){return s.toUpperCase().replace(/[\s-]+/g,"")}
-function nm(id){return names[id]||"ktoś"}
-function fmtTs(t){if(!t)return "";var d=new Date(t);return short(d)+" "+pad(d.getHours())+":"+pad(d.getMinutes())}
-
-function setStatus(t){$("status").textContent=t}
-
-var holCache={};
+function cap(t){return t.trim().replace(/\S+/g,function(w){return w.charAt(0).toUpperCase()+w.slice(1)})}
+function el(tag,cls,txt,par){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined&&txt!==null)e.textContent=txt;if(par)par.appendChild(e);return e}
+var hc={};
 function easter(y){var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
-function holidays(y){
-  if(holCache[y])return holCache[y];
-  var o={},E=easter(y);
-  function add(d,n){o[ds(d)]=n}
-  add(new Date(y,0,1),"Nowy Rok");
-  add(new Date(y,0,6),"Trzech Króli");
-  add(E,"Wielkanoc");
-  add(addDays(E,1),"Poniedziałek Wielkanocny");
-  add(new Date(y,4,1),"Święto Pracy");
-  add(new Date(y,4,3),"Święto Konstytucji 3 Maja");
-  add(addDays(E,49),"Zielone Świątki");
-  add(addDays(E,60),"Boże Ciało");
-  add(new Date(y,7,15),"Wniebowzięcie NMP");
-  add(new Date(y,10,1),"Wszystkich Świętych");
-  add(new Date(y,10,11),"Święto Niepodległości");
-  add(new Date(y,11,24),"Wigilia");
-  add(new Date(y,11,25),"Boże Narodzenie");
-  add(new Date(y,11,26),"Drugi dzień Świąt");
-  holCache[y]=o;return o;
-}
-function holName(key){return holidays(+key.slice(0,4))[key]||""}
-var expanded={};
-function slotEl(label,hour,key){
-  var el=document.createElement("div");el.className="slot";
-  var l=document.createElement("div");l.className="hr";l.textContent=label;
-  var body=document.createElement("div");body.className="sb";
-  el.appendChild(l);el.appendChild(body);
-  if(hour!==null){el.classList.add("free");el.title="Kliknij, aby dodać zlecenie na "+label;el.onclick=function(){openForm(null,key,hour)}}
-  return {el:el,body:body};
+function hols(y){if(hc[y])return hc[y];var o={},E=easter(y);function a(d,n){o[ds(d)]=n}
+a(new Date(y,0,1),"Nowy Rok");a(new Date(y,0,6),"Trzech Króli");a(E,"Wielkanoc");a(addDays(E,1),"Poniedziałek Wielkanocny");a(new Date(y,4,1),"Święto Pracy");a(new Date(y,4,3),"Święto Konstytucji 3 Maja");a(addDays(E,49),"Zielone Świątki");a(addDays(E,60),"Boże Ciało");a(new Date(y,7,15),"Wniebowzięcie NMP");a(new Date(y,10,1),"Wszystkich Świętych");a(new Date(y,10,11),"Święto Niepodległości");a(new Date(y,11,24),"Wigilia");a(new Date(y,11,25),"Boże Narodzenie");a(new Date(y,11,26),"Drugi dzień Świąt");return hc[y]=o}
+function hol(k){return hols(+k.slice(0,4))[k]||""}
+
+var jobs=[],names={},myId=null,seq=0,open={},editing=null,mon=mondayOf(new Date()),sel;
+(function(){var t=new Date(),w=t.getDay();if(w===6)t=addDays(t,2);else if(w===0)t=addDays(t,1);sel=ds(t);mon=mondayOf(t)})();
+
+function fmtTs(x){var d=new Date(x);return short(d)+" "+pad(d.getHours())+":"+pad(d.getMinutes())}
+function byTime(a,b){return a.date<b.date?-1:a.date>b.date?1:(a.hour-b.hour)}
+function render(){renderHead();renderPanel();renderWeek();renderList();if($("hdlg").open)renderHist()}
+function renderHead(){var f=addDays(mon,4);$("wk").textContent="Tydzień "+isoWeek(mon)+" · "+short(mon)+" – "+short(f)+" "+f.getFullYear()}
+
+function card(j,showDate){
+  var c=el("div","job"+(j.done?" done":(j.prio?" prio":""))+(open[j.id]?" open":""));
+  if(j.done)el("div","dl","WYKONANO",c);else if(j.prio)el("div","pl","PRIORYTET",c);
+  var b=el("div","jb",null,c),top=el("div",null,null,b);
+  el("span","reg",j.reg,top);if(j.model)el("span","mdl",j.model,top);
+  var w=el("div","who",(j.owner||"")+(j.phone?" · "+j.phone:""),b);
+  if(showDate){var d=pd(j.date);w.textContent=WD[d.getDay()]+" "+short(d)+" "+d.getFullYear()+", "+j.hour+":00"+(j.owner?" · "+j.owner:"");}
+  var dk=el("label","dk",null,b),ck=el("input",null,null,dk);ck.type="checkbox";ck.checked=!!j.done;el("span",null,"Wykonano",dk);
+  dk.onclick=function(e){e.stopPropagation()};ck.onchange=function(){DATA.update(j.id,{done:ck.checked})};
+  var dt=el("div","det",null,b);
+  if(j.orderNo)el("div",null,"Nr zlecenia: "+j.orderNo,dt).style.marginBottom="4px";
+  if(j.notes)el("div","note",j.notes,dt);
+  var mt=el("div","sub","Wpisał(a): "+(names[j.createdBy]||"–")+(j.createdAt?" · "+fmtTs(j.createdAt):""),dt);mt.style.margin="6px 0 0";
+  var ac=el("div","acts",null,dt);
+  var bp=el("button","sm",j.prio?"Zdejmij priorytet":"Priorytet",ac),bm=el("button","sm","Przesuń termin",ac),be=el("button","sm","Edytuj",ac);
+  var mv=el("div","mv",null,dt),mi=el("input",null,null,mv),mg=el("button","sm pri","Przenieś",mv),me=el("div","err",null,mv);
+  mi.type="date";mi.value=j.date;
+  be.onclick=function(e){e.stopPropagation();openForm(j)};
+  bp.onclick=function(e){e.stopPropagation();DATA.update(j.id,{prio:!j.prio})};
+  bm.onclick=function(e){e.stopPropagation();mv.style.display=mv.style.display==="flex"?"none":"flex"};
+  mv.onclick=function(e){e.stopPropagation()};
+  mg.onclick=function(e){e.stopPropagation();me.textContent="";var v=mi.value;if(!v){me.textContent="Wybierz datę.";return}
+    var nd=pd(v),w=nd.getDay();if(w===0||w===6){me.textContent="Wybierz dzień roboczy (pon–pt).";return}
+    if(v===j.date){me.textContent="To jest już ten dzień.";return}
+    DATA.update(j.id,{date:v});sel=v;mon=mondayOf(nd);open[j.id]=true;$("q").value="";render()};
+  c.onclick=function(){open[j.id]=!open[j.id];c.classList.toggle("open")};
+  return c;
 }
 
-function render(){
-  if($("ldlg")&&$("ldlg").open)renderList();
-  var mon=weekStart, fri=addDays(mon,4), today=ds(new Date());
-  $("wk").textContent="Tydzień "+isoWeek(mon)+" · "+short(mon)+" – "+short(fri)+" "+fri.getFullYear();
-  var q=normReg($("q").value||"").toLowerCase();
-  var qraw=($("q").value||"").trim().toLowerCase();
-  var g=$("grid"); g.textContent="";
+function renderPanel(){
+  var p=$("panel");p.textContent="";
+  var q=$("q").value.trim().toLowerCase(),nr=normReg($("q").value).toLowerCase();
+  if(q){
+    var res=jobs.filter(function(j){return j.reg.toLowerCase().indexOf(nr)>-1||[j.model,j.owner,j.phone,j.orderNo].join(" ").toLowerCase().indexOf(q)>-1}).sort(byTime).reverse();
+    el("h2",null,"Wyniki wyszukiwania",p);el("div","sub","Znaleziono: "+res.length,p);
+    if(!res.length)el("div","empty","Brak zleceń dla tego zapytania.",p);
+    res.forEach(function(j){var r=el("div",null,null,p);r.style.marginTop="10px";r.appendChild(card(j,true))});
+    return;
+  }
+  var d=pd(sel),hn=hol(sel),list=jobs.filter(function(j){return j.date===sel}).sort(function(a,b){return a.hour-b.hour});
+  el("div","sub",(sel===ds(new Date())?"Dziś · ":"")+WD[d.getDay()],p);
+  el("h2",null,short(d)+" "+d.getFullYear(),p);
+  if(hn)el("div","hol",hn+" – dzień wolny od pracy",p);
+  var pl=el("div","pills",null,p);
+  el("span","pill",list.length+" zleceń",pl);
+  var np=list.filter(function(j){return j.prio&&!j.done}).length;if(np)el("span","pill r",np+" priorytet",pl);
+  var nd=list.filter(function(j){return j.done}).length;if(nd)el("span","pill g",nd+" wykonano",pl);
+  if(!list.length)el("div","empty","Brak zleceń w tym dniu. Dodaj pierwsze przyciskiem „+ Nowe zlecenie”.",p);
+  list.forEach(function(j){var r=el("div","row",null,p);el("div","hr",j.hour+":00",r);r.appendChild(card(j,false))});
+}
+
+function renderWeek(){
+  var w=$("week");w.textContent="";
   for(var i=0;i<5;i++){
-    var d=addDays(mon,i), key=ds(d);
-    var hn=holName(key);var day=document.createElement("section"); day.className="day"+(key===today?" today":"")+(hn?" hol":"");
-    var h=document.createElement("h2");
-    var l=document.createElement("div"); l.textContent=DN[i]+" "; var sp=document.createElement("span"); sp.textContent=short(d); l.appendChild(sp);
-    var b=document.createElement("button"); b.textContent="+"; b.setAttribute("aria-label","Dodaj zlecenie "+DN[i]); b.onclick=(function(k){return function(){openForm(null,k)}})(key);
-    h.appendChild(l); h.appendChild(b); day.appendChild(h);
-    if(hn){var hl=document.createElement("div");hl.className="hn";hl.textContent=hn;day.appendChild(hl)}
-    var all=jobs.filter(function(j){return j.date===key}).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0)});
-    var realDay=day;
-    var renderList=function(list,day){
-    list.forEach(function(j){
-      var c=document.createElement("div"); c.className="job"+(j.done?" done":"")+((j.prio&&!j.done)?" prio":"");
-      var hay=(j.reg+" "+(j.model||"")+" "+(j.owner||"")+" "+(j.phone||"")+" "+(j.orderNo||"")).toLowerCase();
-      if(qraw&&(hay.indexOf(qraw)>-1||(q&&j.reg.toLowerCase().indexOf(q)>-1)))c.classList.add("hit");
-      var nr=document.createElement("span");nr.className="nr";nr.textContent=j.orderNo?("Nr "+j.orderNo):"";
-      var r=document.createElement("div");var rb=document.createElement("span");rb.className="reg";rb.textContent=(j.done?"✓ ":"")+j.reg;r.appendChild(rb);if(j.model){var md=document.createElement("span");md.className="mdl";md.textContent=j.model;r.appendChild(md)}
-      var w=document.createElement("div");w.className="who";w.textContent=(j.owner||"")+(j.phone?" · "+j.phone:"");
-      if(j.prio&&!j.done){var pl=document.createElement("div");pl.className="pl";pl.textContent="PRIORYTET";c.appendChild(pl)}
-      c.appendChild(r);c.appendChild(w);
-      var dt=document.createElement("div");dt.className="det";
-      if(j.orderNo){var o=document.createElement("div");o.className="who";o.style.textTransform="none";o.textContent="Nr zlecenia: "+j.orderNo;o.classList.add("noarrow");dt.appendChild(o)}
-      if(j.notes){var n=document.createElement("div");n.className="note";n.textContent=j.notes;dt.appendChild(n)}
-      var m=document.createElement("div");m.className="meta";m.textContent="Wpisał(a): "+nm(j.createdBy)+" · "+fmtTs(j.createdAt);dt.appendChild(m);
-      var eb=document.createElement("button");eb.textContent="Edytuj";eb.onclick=function(ev){ev.stopPropagation();openForm(j)};dt.appendChild(eb);var hb=document.createElement("button");hb.textContent="Historia pojazdu";hb.style.marginLeft="6px";hb.onclick=function(ev){ev.stopPropagation();openHist(j.reg)};dt.appendChild(hb);
-      var mvb=document.createElement("button");mvb.textContent="Przesuń termin";mvb.style.marginLeft="6px";
-      var mv=document.createElement("div");mv.className="mv";
-      var mi=document.createElement("input");mi.type="date";mi.value=j.date;
-      var mg=document.createElement("button");mg.className="pri";mg.textContent="Przenieś";
-      var mm=document.createElement("div");mm.className="meta";
-      mv.appendChild(mi);mv.appendChild(mg);mv.appendChild(mm);
-      mv.onclick=function(ev){ev.stopPropagation()};
-      mvb.onclick=function(ev){ev.stopPropagation();mv.style.display=(mv.style.display==="flex")?"none":"flex"};
-      mg.onclick=async function(ev){
-        ev.stopPropagation();mm.textContent="";
-        var v=mi.value;if(!v){mm.textContent="Wybierz datę.";return}
-        var nd=pd(v),wd=nd.getDay();
-        if(wd===0||wd===6){mm.textContent="Wybierz dzień roboczy (poniedziałek–piątek).";return}
-        if(v===j.date){mm.textContent="To jest już ten dzień.";return}
-        try{
-          await db.collection("zlecenia").doc(j.id).update({date:v,updatedBy:myId,updatedAt:Date.now()});
-          weekStart=mondayOf(nd);expanded[j.id]=true;render();
-        }catch(e){mm.textContent="Nie udało się przenieść zlecenia."}
-      };
-      dt.appendChild(mvb);dt.appendChild(mv);
-      c.appendChild(dt);
-      if(expanded[j.id])c.classList.add("open");
-      c.onclick=function(ev){ev.stopPropagation();expanded[j.id]=!expanded[j.id];c.classList.toggle("open")};
-      day.appendChild(c);
-    });
-    };
-    var lone=all.filter(function(j){return !(j.hour>=8&&j.hour<=15)});
-    if(lone.length){var ls=slotEl("bez godz.",null,key);renderList(lone,ls.body);realDay.appendChild(ls.el)}
-    for(var hh=8;hh<=15;hh++){
-      var sl=slotEl(hh+":00",hh,key);
-      renderList(all.filter(function(j){return j.hour===this.h},{h:hh}),sl.body);
-      realDay.appendChild(sl.el);
-    }
-    var en=document.createElement("div");en.className="endl";en.textContent="16:00";realDay.appendChild(en);
-    g.appendChild(realDay);
+    var k=ds(addDays(mon,i)),d=pd(k),hn=hol(k),list=jobs.filter(function(j){return j.date===k}).sort(function(a,b){return a.hour-b.hour});
+    var r=el("div","dr"+(k===sel?" sel":"")+(hn?" hl":""));
+    var l=el("div",null,null,r);el("div","dn",DS[i]+(k===ds(new Date())?" · dziś":""),l);el("div","dd",""+d.getDate(),l);
+    var m=el("div",null,null,r),cs=el("div","cs",null,m);
+    if(hn)el("span","hol","Święto · "+hn,cs);
+    else if(!list.length)el("span","dn","Brak zleceń",cs);
+    list.slice(0,3).forEach(function(j){var c=el("span","ch"+(j.done?" done":(j.prio?" prio":"")),j.hour+":00",cs);el("span","reg sm",j.reg,c)});
+    if(list.length>3)el("span","dn","+ "+(list.length-3)+" więcej",cs);
+    var lb=el("div","lb",null,m);el("div",null,null,lb).style.width=Math.min(100,list.length*20)+"%";
+    r.onclick=(function(kk){return function(){sel=kk;$("q").value="";render()}})(k);
+    w.appendChild(r);
   }
 }
 
-function fillDays(selected){
-  var s=$("fDate"); s.textContent="";
-  [-7,0,7].forEach(function(off){
-    for(var i=0;i<5;i++){
-      var d=addDays(weekStart,off+i);
-      var o=document.createElement("option"); o.value=ds(d); o.textContent=DN[i]+" "+short(d); s.appendChild(o);
-    }
+function renderList(){
+  var f=addDays(mon,4),a=ds(mon),b=ds(f);
+  var list=jobs.filter(function(j){return j.date>=a&&j.date<=b}).sort(byTime);
+  $("lh").textContent="Lista zleceń – tydzień "+isoWeek(mon)+" ("+short(mon)+" – "+short(f)+"): "+list.length;
+  var w=$("lw");w.textContent="";
+  if(!list.length){el("div","empty","Brak zleceń w tym tygodniu.",w);return}
+  var t=el("table",null,null,w),hd=el("tr",null,null,el("thead",null,null,t));
+  ["Dzień","Godz.","Nr rejestracyjny","Model","Zleceniodawca","Telefon","Nr zlecenia","Uwagi","Status"].forEach(function(x){el("th",null,x,hd)});
+  var tb=el("tbody",null,null,t);
+  list.forEach(function(j){
+    var d=pd(j.date),tr=el("tr","r"+(j.done?" g":(j.prio?" p":""))+(j.date===sel?" s":""),null,tb);
+    function td(x,c){return el("td",c||null,x,tr)}
+    td(DS[(d.getDay()+6)%7]+" "+short(d));td(j.hour+":00");
+    el("span","rg",j.reg,td(""));
+    td(j.model||"").style.textTransform="capitalize";
+    var o=td(j.owner||"");o.style.fontWeight="800";o.style.textTransform="uppercase";o.style.color="var(--acc)";
+    var p=td(j.phone||"");p.style.fontWeight="800";p.style.color="var(--acc)";p.style.whiteSpace="nowrap";
+    td(j.orderNo||"");td(j.notes||"","n");
+    var st=td(j.done?"WYKONANO":(j.prio?"PRIORYTET":""));st.style.fontWeight="700";if(j.done)st.style.color="var(--grn)";else if(j.prio)st.style.color="var(--red)";
+    tr.onclick=function(){sel=j.date;open[j.id]=true;$("q").value="";render();try{window.scrollTo({top:0,behavior:"smooth"})}catch(e){}};
   });
-  if(selected&&![].slice.call(s.options).some(function(o){return o.value===selected})){
-    var d=pd(selected),o=document.createElement("option");o.value=selected;o.textContent=short(d)+" (poza tygodniami obok)";s.appendChild(o);
-  }
-  s.value=selected;
 }
-
-function openForm(job,dayKey,hour){
-  editing=job; delArmed=false; $("err").textContent="";
-  $("dTitle").textContent=job?"Edycja zlecenia":"Nowe zlecenie";
-  var def=dayKey||ds(weekStart);
-  if(!job&&!dayKey){var t=new Date(),k=ds(t);var w=t.getDay();if(w===0||w===6)k=ds(mondayOf(addDays(t,2)));
-    var inWeek=false;for(var i=0;i<5;i++)if(ds(addDays(weekStart,i))===k)inWeek=true;def=inWeek?k:ds(weekStart)}
-  fillDays(job?job.date:def);
-  $("fHour").value=job?((job.hour>=8&&job.hour<=15)?String(job.hour):""):String(hour||8);
-  $("fReg").value=job?job.reg:"";$("fModel").value=job?job.model||"":"";$("fOwner").value=job?job.owner||"":"";$("fPhone").value=job?job.phone||"":"";
-  $("fOrder").value=job?job.orderNo||"":"";$("fNotes").value=job?job.notes||"":"";$("fDone").checked=!!(job&&job.done);$("fPrio").checked=!!(job&&job.prio);
-  $("delete").style.display=job?"":"none";$("delete").textContent="Usuń";
-  $("dMeta").textContent=job?("Utworzył(a): "+nm(job.createdBy)+" · "+fmtTs(job.createdAt)+(job.updatedBy?" | Zmienił(a): "+nm(job.updatedBy)+" · "+fmtTs(job.updatedAt):"")):"Wpisujący: zalogowany użytkownik (zapisze się automatycznie)";
-  $("dlg").showModal();
-  if(!job)$("fReg").focus();
-}
-
-async function save(){
-  if(!db){$("err").textContent="Brak połączenia z bazą – spróbuj za chwilę.";return}
-  var reg=normReg($("fReg").value), owner=$("fOwner").value.trim();
-  if(!reg){$("err").textContent="Podaj numer rejestracyjny.";return}
-  var now=Date.now();
-  var data={reg:reg,model:$("fModel").value.trim().replace(/\S+/g,function(w){return w.charAt(0).toUpperCase()+w.slice(1)}),owner:owner,phone:$("fPhone").value.trim(),orderNo:$("fOrder").value.trim(),notes:$("fNotes").value.trim(),date:$("fDate").value,hour:$("fHour").value===""?null:+$("fHour").value,done:$("fDone").checked,prio:$("fPrio").checked};
-  $("save").disabled=true;
-  try{
-    if(editing){data.updatedBy=myId;data.updatedAt=now;await db.collection("zlecenia").doc(editing.id).update(data)}
-    else{data.createdBy=myId;data.createdAt=now;await db.collection("zlecenia").add(data)}
-    $("dlg").close();
-  }catch(e){$("err").textContent="Nie udało się zapisać: "+((e&&e.message)||"błąd")}
-  $("save").disabled=false;
-}
-
-async function del(){
-  if(!editing||!db)return;
-  if(!delArmed){delArmed=true;$("delete").textContent="Na pewno usunąć?";return}
-  try{await db.collection("zlecenia").doc(editing.id).delete();$("dlg").close()}
-  catch(e){$("err").textContent="Nie udało się usunąć."}
-}
-
-async function resolveNames(){
-  if(!user)return;
-  var ids={};jobs.forEach(function(j){[j.createdBy,j.updatedBy].forEach(function(i){if(i&&!(i in names))ids[i]=1})});
-  var list=Object.keys(ids);if(!list.length)return;
-  try{var ps=await user.profiles(list);list.forEach(function(i){names[i]=(ps[i]&&ps[i].name)||""});render()}catch(e){}
-}
-
-$("prev").onclick=function(){weekStart=addDays(weekStart,-7);render()};
-$("next").onclick=function(){weekStart=addDays(weekStart,7);render()};
-$("todayBtn").onclick=function(){weekStart=mondayOf(new Date());render()};
-$("add").onclick=function(){openForm(null)};
-$("cal").onclick=function(){
-  var i=$("calIn");i.value=ds(weekStart);
-  try{i.showPicker()}catch(e){i.focus();i.click()}
-};
-$("calIn").onchange=function(){
-  if(!this.value)return;
-  var d=pd(this.value),w=d.getDay();
-  if(w===6)d=addDays(d,2);else if(w===0)d=addDays(d,1);
-  weekStart=mondayOf(d);render();
-};
-$("q").oninput=render;
-var WD=["Niedziela","Poniedziałek","Wtorek","Środa","Czwartek","Piątek","Sobota"];
 function openHist(v){$("hq").value=v||"";renderHist();if(!$("hdlg").open)$("hdlg").showModal();if(!v)$("hq").focus()}
 function renderHist(){
-  var raw=$("hq").value.trim().toLowerCase(), nr=normReg($("hq").value).toLowerCase();
-  var box=$("hres");box.textContent="";
-  var info=document.createElement("div");info.className="empty";info.style.cssText="color:var(--mute);font-size:13px;margin-top:8px";
-  if(!raw){info.textContent="Wpisz numer rejestracyjny lub model, aby zobaczyć wszystkie zlecenia.";box.appendChild(info);return}
-  var list=jobs.filter(function(j){return j.reg.toLowerCase().indexOf(nr)>-1||(j.model||"").toLowerCase().indexOf(raw)>-1}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(b.hour||0)-(a.hour||0)});
-  info.textContent=list.length?("Znaleziono zleceń: "+list.length+(list.length>100?" (pokazuję 100 najnowszych)":"")+". Kliknij, aby przejść do tygodnia."):"Brak zleceń dla tego numeru lub modelu.";
-  box.appendChild(info);
+  var raw=$("hq").value.trim().toLowerCase(),nr=normReg($("hq").value).toLowerCase(),box=$("hres");box.textContent="";
+  if(!raw){el("div","empty","Wpisz numer rejestracyjny lub model, aby zobaczyć wszystkie zlecenia.",box);return}
+  var list=jobs.filter(function(j){return j.reg.toLowerCase().indexOf(nr)>-1||(j.model||"").toLowerCase().indexOf(raw)>-1}).sort(byTime).reverse();
+  el("div","sub","Znaleziono zleceń: "+list.length+(list.length>100?" (pokazuję 100 najnowszych)":"")+". Kliknij, aby przejść do dnia.",box).style.marginTop="8px";
   list.slice(0,100).forEach(function(j){
-    var it=document.createElement("div");it.className="hi";
-    var t=document.createElement("div");
-    var rb=document.createElement("span");rb.className="reg";rb.textContent=(j.done?"✓ ":"")+j.reg;t.appendChild(rb);
-    if(j.model){var md=document.createElement("span");md.className="mdl";md.textContent=j.model;t.appendChild(md)}
-    var d=document.createElement("div");d.className="d";var dd=pd(j.date);
-    d.textContent=WD[dd.getDay()]+" "+dd.getDate()+" "+MN[dd.getMonth()]+" "+dd.getFullYear()+((j.hour>=8&&j.hour<=15)?", "+j.hour+":00":"")+(j.orderNo?" · nr zlecenia "+j.orderNo:"");
-    var w=document.createElement("div");w.className="who noarrow";w.style.color="var(--acc)";w.textContent=(j.owner||"")+(j.phone?" · "+j.phone:"");
-    it.appendChild(t);it.appendChild(d);it.appendChild(w);
-    if(j.notes){var n=document.createElement("div");n.className="note";n.textContent=j.notes;it.appendChild(n)}
-    it.onclick=function(){weekStart=mondayOf(pd(j.date));expanded[j.id]=true;$("hdlg").close();render()};
-    box.appendChild(it);
+    var it=el("div","hi",null,box),tp=el("div",null,null,it);el("span","reg",j.reg,tp);if(j.model)el("span","mdl",j.model,tp);
+    var d=pd(j.date);el("div","d",WD[d.getDay()]+" "+short(d)+" "+d.getFullYear()+", "+j.hour+":00"+(j.orderNo?" · nr zlecenia "+j.orderNo:""),it);
+    el("div","who",(j.owner||"")+(j.phone?" · "+j.phone:""),it);
+    if(j.notes)el("div","note",j.notes,it);
+    it.onclick=function(){var x=pd(j.date),w=x.getDay();if(w===6)x=addDays(x,2);else if(w===0)x=addDays(x,1);sel=ds(x);mon=mondayOf(x);open[j.id]=true;$("q").value="";$("hdlg").close();render()};
   });
 }
-$("hist").onclick=function(){openHist("")};
-function fmtD(s){var p=s.split("-");return p[2]+"."+p[1]+"."+p[0]}
-function renderList(){
-  var raw=$("lq").value.trim().toLowerCase(), nr=normReg($("lq").value).toLowerCase();
-  var list=jobs.filter(function(j){
-    if(!raw)return true;
-    return j.reg.toLowerCase().indexOf(nr)>-1||(j.model||"").toLowerCase().indexOf(raw)>-1||(j.owner||"").toLowerCase().indexOf(raw)>-1||(j.phone||"").toLowerCase().indexOf(raw)>-1||(j.orderNo||"").toLowerCase().indexOf(raw)>-1;
-  }).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(b.hour||0)-(a.hour||0)});
-  $("lcount").textContent="Zleceń: "+list.length+(raw?" (z "+jobs.length+")":"")+(list.length>500?" – pokazuję 500 najnowszych":"")+". Kliknij wiersz, aby przejść do tygodnia.";
-  var t=$("ltab");t.textContent="";
-  var hd=document.createElement("tr");
-  ["Data","Godz.","Nr rejestracyjny","Model","Właściciel","Telefon","Nr zlecenia","Uwagi","Status","Wpisał(a)"].forEach(function(h){var th=document.createElement("th");th.textContent=h;hd.appendChild(th)});
-  var thead=document.createElement("thead");thead.appendChild(hd);t.appendChild(thead);
-  var tb=document.createElement("tbody");
-  list.slice(0,500).forEach(function(j){
-    var tr=document.createElement("tr");tr.className="r"+(j.done?" d":(j.prio?" p":""));
-    function td(txt,cls,st){var c=document.createElement("td");c.textContent=txt;if(cls)c.className=cls;if(st)c.style.cssText=st;tr.appendChild(c);return c}
-    td(fmtD(j.date));
-    td((j.hour>=8&&j.hour<=15)?j.hour+":00":"–");
-    var cr=td("");var rb=document.createElement("span");rb.className="reg";rb.textContent=j.reg;cr.appendChild(rb);
-    td(j.model||"","","text-transform:capitalize");
-    td(j.owner||"","","font-weight:800;text-transform:uppercase;color:var(--acc)");
-    td(j.phone||"","","font-weight:800;color:var(--acc);white-space:nowrap");
-    td(j.orderNo||"");
-    td(j.notes||"","n");
-    td(j.done?"Wykonane":(j.prio?"PRIORYTET":""),"","font-weight:700;white-space:nowrap"+(j.prio&&!j.done?";color:#c62828":""));
-    td(names[j.createdBy]||"");
-    tr.onclick=function(){var d=pd(j.date),w=d.getDay();if(w===6)d=addDays(d,2);else if(w===0)d=addDays(d,1);weekStart=mondayOf(d);expanded[j.id]=true;$("ldlg").close();render()};
-    tb.appendChild(tr);
-  });
-  t.appendChild(tb);
-}
-$("lst").onclick=function(){$("lq").value="";renderList();$("ldlg").showModal();$("lq").focus()};
-$("lq").oninput=renderList;
-$("lclose").onclick=function(){$("ldlg").close()};
-$("exp").onclick=function(){
-  if(!jobs.length){setStatus("Brak zleceń do wyeksportowania.");return}
-  var cols=["Data","Dzień tygodnia","Godzina","Numer rejestracyjny","Model","Właściciel","Telefon","Numer zlecenia","Uwagi","Wykonane","Priorytet","Wpisał(a)","Data wpisu"];
-  function cell(v){
-    v=(v===null||v===undefined)?"":String(v);
-    if(/^[=@]/.test(v)||/^[+-][^0-9\s]/.test(v))v="'"+v;
-    return '"'+v.replace(/"/g,'""')+'"';
-  }
-  var rows=jobs.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:((a.hour||0)-(b.hour||0))});
+$("hist").onclick=function(){openHist("")};$("hq").oninput=renderHist;$("hclose").onclick=function(){$("hdlg").close()};
+if($("exp"))$("exp").onclick=function(){
+  if(!jobs.length){$("info").textContent="Brak zleceń do wyeksportowania.";return}
+  var cols=["Data","Dzień tygodnia","Godzina","Numer rejestracyjny","Model","Zleceniodawca","Telefon","Numer zlecenia","Uwagi","Priorytet","Wykonano","Wpisał(a)","Data wpisu"];
+  function cell(v){v=(v===null||v===undefined)?"":String(v);if(/^[=@]/.test(v)||/^[+-][^0-9\s]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
   var out=[cols.map(cell).join(";")];
-  rows.forEach(function(j){
-    var d=pd(j.date),ts=j.createdAt?new Date(j.createdAt):null;
-    out.push([j.date,WD[d.getDay()],(j.hour>=8&&j.hour<=15)?j.hour+":00":"",j.reg,j.model||"",j.owner||"",j.phone||"",j.orderNo||"",j.notes||"",j.done?"tak":"nie",j.prio?"tak":"nie",names[j.createdBy]||"",ts?(ds(ts)+" "+pad(ts.getHours())+":"+pad(ts.getMinutes())):""].map(cell).join(";"));
-  });
-  var blob=new Blob(["\ufeff"+out.join("\r\n")],{type:"text/csv;charset=utf-8"});
-  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="zlecenia-"+ds(new Date())+".csv";
-  document.body.appendChild(a);a.click();document.body.removeChild(a);
-  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
-  setStatus("Pobrano plik z "+rows.length+" zleceniami.");
+  jobs.slice().sort(byTime).forEach(function(j){var d=pd(j.date);out.push([j.date,WD[d.getDay()],j.hour+":00",j.reg,j.model||"",j.owner||"",j.phone||"",j.orderNo||"",j.notes||"",j.prio?"tak":"nie",j.done?"tak":"nie",names[j.createdBy]||"",j.createdAt?(ds(new Date(j.createdAt))+" "+pad(new Date(j.createdAt).getHours())+":"+pad(new Date(j.createdAt).getMinutes())):""].map(cell).join(";"))});
+  var blob=new Blob(["\ufeff"+out.join("\r\n")],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="zlecenia-"+ds(new Date())+".csv";document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);$("info").textContent="Pobrano plik z "+jobs.length+" zleceniami.";
 };
-$("hq").oninput=renderHist;
-$("hclose").onclick=function(){$("hdlg").close()};
-$("save").onclick=save;$("delete").onclick=del;$("cancel").onclick=function(){$("dlg").close()};
-
-render();
-
-var unsub=null, auth=null, fs=null;
-function showAuth(v){
-  $("auth").style.display=v?"flex":"none";
-  if(v){$("aLogin").style.display=v==="login"?"":"none";$("aName").style.display=v==="name"?"":"none";$("aErr").textContent="";$("aMsg").textContent=""}
+function openForm(j){
+  editing=j||null;$("ferr").textContent="";$("dT").textContent=j?"Edycja zlecenia":"Nowe zlecenie – "+short(pd(sel));
+  $("fReg").value=j?j.reg:"";$("fModel").value=j?j.model||"":"";$("fOwner").value=j?j.owner||"":"";$("fPhone").value=j?j.phone||"":"";
+  $("fOrder").value=j?j.orderNo||"":"";$("fNotes").value=j?j.notes||"":"";$("fPrio").checked=!!(j&&j.prio);$("fDone").checked=!!(j&&j.done);$("fHour").value=String(j?j.hour:8);
+  $("del").style.display=j?"":"none";$("dlg").showModal();if(!j)$("fReg").focus();
 }
-function authErr(e){
-  var c=(e&&e.code)||"";
-  if(c.indexOf("invalid-credential")>-1||c.indexOf("wrong-password")>-1||c.indexOf("user-not-found")>-1||c.indexOf("invalid-email")>-1)return "Nieprawidłowy e-mail lub hasło.";
+for(var h=8;h<=15;h++){var o=el("option",null,h+":00 – "+(h+1)+":00",$("fHour"));o.value=String(h)}
+$("save").onclick=function(){
+  var reg=normReg($("fReg").value);if(!reg){$("ferr").textContent="Podaj numer rejestracyjny.";return}
+  var d={reg:reg,model:cap($("fModel").value),owner:$("fOwner").value.trim(),phone:$("fPhone").value.trim(),orderNo:$("fOrder").value.trim(),notes:$("fNotes").value.trim(),hour:+$("fHour").value,prio:$("fPrio").checked,done:$("fDone").checked};
+  if(editing)DATA.update(editing.id,d);else{d.date=sel;DATA.add(d)}
+  $("dlg").close();
+};
+$("del").onclick=function(){if(editing){DATA.remove(editing.id);$("dlg").close()}};
+$("cancel").onclick=function(){$("dlg").close()};
+$("add").onclick=function(){$("q").value="";renderPanel();openForm(null)};
+$("prev").onclick=function(){mon=addDays(mon,-7);sel=ds(mon);render()};
+$("next").onclick=function(){mon=addDays(mon,7);sel=ds(mon);render()};
+$("today").onclick=function(){var t=new Date(),w=t.getDay();if(w===6)t=addDays(t,2);else if(w===0)t=addDays(t,1);sel=ds(t);mon=mondayOf(t);$("q").value="";render()};
+$("cal").onclick=function(){var i=$("calIn");i.value=sel;try{i.showPicker()}catch(e){i.focus();i.click()}};
+$("calIn").onchange=function(){if(!this.value)return;var d=pd(this.value),w=d.getDay();if(w===6)d=addDays(d,2);else if(w===0)d=addDays(d,1);sel=ds(d);mon=mondayOf(d);render()};
+$("q").oninput=renderPanel;
+var fs=null,auth=null,unsub=null;
+var DATA={
+  add:function(d){d.createdBy=myId;d.createdAt=Date.now();return addDoc(collection(fs,"zlecenia"),d)},
+  update:function(id,p){p.updatedBy=myId;p.updatedAt=Date.now();return updateDoc(doc(fs,"zlecenia",id),p)},
+  remove:function(id){return deleteDoc(doc(fs,"zlecenia",id))}
+};
+function info(t){$("info").textContent=t}
+function showAuth(v){$("auth").style.display=v?"flex":"none";if(v){$("aLogin").style.display=v==="login"?"":"none";$("aName").style.display=v==="name"?"":"none";$("aErr").textContent="";$("aMsg").textContent=""}}
+function authErr(e){var c=(e&&e.code)||"";
+  if(/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c))return "Nieprawidłowy e-mail lub hasło.";
   if(c.indexOf("too-many-requests")>-1)return "Za dużo prób. Poczekaj chwilę i spróbuj ponownie.";
   if(c.indexOf("network")>-1)return "Brak połączenia z internetem.";
-  return "Nie udało się zalogować ("+(c||"błąd")+").";
+  return "Nie udało się zalogować ("+(c||"błąd")+").";}
+async function resolveNames(){
+  var ids={};jobs.forEach(function(j){[j.createdBy,j.updatedBy].forEach(function(i){if(i&&!(i in names))ids[i]=1})});
+  var l=Object.keys(ids);if(!l.length)return;
+  await Promise.all(l.map(async function(i){try{var s=await getDoc(doc(fs,"uzytkownicy",i));names[i]=s.exists()?(s.data().name||""):""}catch(e){names[i]=""}}));
+  render();
 }
 function startData(){
-  if(unsub)return;
-  setStatus("Łączenie z bazą…");
-  unsub=db.collection("zlecenia").onSnapshot(function(snap){
-    loaded=true;
-    jobs=snap.docs.map(function(d){var x=d.data()||{};x.id=d.id;return x}).filter(function(x){return x.date&&x.reg});
-    setStatus("Połączono · zmiany innych osób widać na bieżąco ("+jobs.length+" zleceń w bazie)");
-    render();resolveNames();if($("hdlg").open)renderHist();
-  },function(e){setStatus("Błąd bazy danych: "+((e&&e.code)||"nieznany"))});
+  if(unsub)return;info("Łączenie z bazą…");
+  unsub=onSnapshot(collection(fs,"zlecenia"),function(s){
+    jobs=s.docs.map(function(d){var x=d.data()||{};x.id=d.id;return x}).filter(function(x){return x.date&&x.reg});
+    info("Połączono · zmiany innych osób widać na bieżąco ("+jobs.length+" zleceń w bazie)");
+    render();resolveNames();
+  },function(e){info("Błąd bazy danych: "+((e&&e.code)||"nieznany"))});
 }
 function stopData(){if(unsub){unsub();unsub=null}jobs=[];render()}
 async function enter(u){
-  myId=u.uid;
-  var snap=await getDoc(doc(fs,"uzytkownicy",u.uid));
-  var nme=snap.exists()?(snap.data().name||""):"";
-  if(!nme){showAuth("name");$("aNm").focus();return}
-  names[myId]=nme;$("me").textContent=nme;
-  showAuth(false);startData();
+  myId=u.uid;var s=await getDoc(doc(fs,"uzytkownicy",u.uid)),n=s.exists()?(s.data().name||""):"";
+  if(!n){showAuth("name");$("aNm").focus();return}
+  names[myId]=n;$("me").textContent=n;showAuth(false);startData();
 }
-function capWords(t){return t.trim().replace(/\S+/g,function(w){return w.charAt(0).toUpperCase()+w.slice(1)})}
-
 try{
-  if(firebaseConfig.apiKey==="WKLEJ_TUTAJ"){
-    showAuth("login");$("aErr").textContent="Brak konfiguracji: wklej dane Firebase na początku pliku index.html.";
-  }else{
+  if(firebaseConfig.apiKey==="WKLEJ_TUTAJ"){showAuth("login");$("aErr").textContent="Brak konfiguracji: wklej dane Firebase na początku pliku index.html."}
+  else{
     var fb=initializeApp(firebaseConfig);auth=getAuth(fb);fs=getFirestore(fb);
-    db={collection:function(n){var c=collection(fs,n);return{
-      add:function(d){return addDoc(c,d)},
-      doc:function(id){var r=doc(fs,n,id);return{update:function(d){return updateDoc(r,d)},delete:function(){return deleteDoc(r)}}},
-      onSnapshot:function(cb,eb){return onSnapshot(c,function(s){cb({docs:s.docs.map(function(d){return{id:d.id,data:function(){return d.data()}}})})},eb)}
-    }}};
-    user={profiles:async function(ids){var out={};await Promise.all(ids.map(async function(i){try{var s=await getDoc(doc(fs,"uzytkownicy",i));out[i]=s.exists()?{name:s.data().name}:{}}catch(e){out[i]={}}}));return out}};
-    $("aGo").onclick=function(){
-      $("aErr").textContent="";$("aMsg").textContent="";
-      var m=$("aMail").value.trim(),p=$("aPass").value;
+    $("aGo").onclick=function(){$("aErr").textContent="";$("aMsg").textContent="";var m=$("aMail").value.trim(),p=$("aPass").value;
       if(!m||!p){$("aErr").textContent="Wpisz e-mail i hasło.";return}
-      signInWithEmailAndPassword(auth,m,p).catch(function(e){$("aErr").textContent=authErr(e)});
-    };
+      signInWithEmailAndPassword(auth,m,p).catch(function(e){$("aErr").textContent=authErr(e)})};
     $("aPass").onkeydown=function(e){if(e.key==="Enter")$("aGo").click()};
-    $("aReset").onclick=function(){
-      var m=$("aMail").value.trim();$("aErr").textContent="";$("aMsg").textContent="";
+    $("aReset").onclick=function(){var m=$("aMail").value.trim();$("aErr").textContent="";$("aMsg").textContent="";
       if(!m){$("aErr").textContent="Najpierw wpisz swój e-mail.";return}
-      sendPasswordResetEmail(auth,m).then(function(){$("aMsg").textContent="Jeśli ten e-mail ma konto, wysłaliśmy na niego link do zmiany hasła."}).catch(function(e){$("aErr").textContent=authErr(e)});
-    };
-    $("aNmGo").onclick=async function(){
-      var n=capWords($("aNm").value);
-      if(!n){$("aErr").textContent="Wpisz imię.";return}
-      try{await setDoc(doc(fs,"uzytkownicy",myId),{name:n});enter(auth.currentUser)}
-      catch(e){$("aErr").textContent="Nie udało się zapisać imienia."}
-    };
+      sendPasswordResetEmail(auth,m).then(function(){$("aMsg").textContent="Jeśli ten e-mail ma konto, wysłaliśmy na niego link do zmiany hasła."}).catch(function(e){$("aErr").textContent=authErr(e)})};
+    $("aNmGo").onclick=async function(){var n=cap($("aNm").value);if(!n){$("aErr").textContent="Wpisz imię.";return}
+      try{await setDoc(doc(fs,"uzytkownicy",myId),{name:n});enter(auth.currentUser)}catch(e){$("aErr").textContent="Nie udało się zapisać imienia."}};
     $("aNm").onkeydown=function(e){if(e.key==="Enter")$("aNmGo").click()};
     $("out").onclick=function(){signOut(auth)};
     onAuthStateChanged(auth,function(u){
@@ -557,6 +415,7 @@ try{
     });
   }
 }catch(e){showAuth("login");$("aErr").textContent="Nie udało się uruchomić aplikacji."}
+render();
 })();
 </script>
 </body>
