@@ -109,6 +109,14 @@ main{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:12
 .plate .eu{background:#1a4ba3;color:#fff;font-size:12px;font-weight:700;width:34px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;flex:none}
 .plate input{flex:1;min-width:0;border:0;border-radius:0;background:#fff;color:#111;font-size:28px;font-weight:800;letter-spacing:3px;text-align:center;text-transform:uppercase;padding:0 8px}
 .plate input::placeholder{color:#b5b9c4;font-weight:600}
+.row.slot{margin-top:2px}
+.sb{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;min-height:48px;border-top:1px solid var(--line);padding:8px 0 4px;cursor:pointer}
+.sb:empty::after{content:"+ Dodaj zlecenie";color:var(--mute);font-size:13px;padding-top:4px}
+.sb:empty:hover::after{color:var(--acc)}
+.sb .job{flex:1 1 150px;min-width:0}
+.sb .job.open{flex-basis:100%}
+.addb{align-self:center}
+.endl{margin-top:4px;border-top:1px solid var(--line);font-size:13px;font-weight:600;color:var(--mute);padding-top:4px}
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);width:min(460px,94vw);padding:16px}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 label{display:block;font-size:12px;color:var(--mute);margin:10px 0 3px}
@@ -271,8 +279,14 @@ function renderPanel(){
   el("span","pill",list.length+" zleceń",pl);
   var np=list.filter(function(j){return j.prio&&!j.done}).length;if(np)el("span","pill r",np+" priorytet",pl);
   var nd=list.filter(function(j){return j.done}).length;if(nd)el("span","pill g",nd+" wykonano",pl);
-  if(!list.length)el("div","empty","Brak zleceń w tym dniu. Dodaj pierwsze przyciskiem „+ Nowe zlecenie”.",p);
-  list.forEach(function(j){var r=el("div","row",null,p);el("div","hr",j.hour+":00",r);r.appendChild(card(j,false))});
+  for(var h=8;h<=15;h++)(function(h){
+    var r=el("div","row slot",null,p);el("div","hr",h+":00",r);
+    var b=el("div","sb",null,r),js=list.filter(function(j){return j.hour===h});
+    js.forEach(function(j){b.appendChild(card(j,false))});
+    if(js.length){var ab=el("button","sm addb","+",b);ab.setAttribute("aria-label","Dodaj zlecenie o "+h+":00");ab.onclick=function(e){e.stopPropagation();openForm(null,h)}}
+    b.onclick=function(e){if(e.target===b)openForm(null,h)};
+  })(h);
+  el("div","endl","16:00",p);
 }
 
 function renderWeek(){
@@ -339,10 +353,10 @@ if($("exp"))$("exp").onclick=function(){
   a.href=URL.createObjectURL(blob);a.download="zlecenia-"+ds(new Date())+".csv";document.body.appendChild(a);a.click();document.body.removeChild(a);
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);$("info").textContent="Pobrano plik z "+jobs.length+" zleceniami.";
 };
-function openForm(j){
+function openForm(j,hr){
   editing=j||null;$("ferr").textContent="";$("dT").textContent=j?"Edycja zlecenia":"Nowe zlecenie – "+short(pd(sel));
   $("fReg").value=j?j.reg:"";$("fModel").value=j?j.model||"":"";$("fOwner").value=j?j.owner||"":"";$("fPhone").value=j?j.phone||"":"";
-  $("fOrder").value=j?j.orderNo||"":"";$("fNotes").value=j?j.notes||"":"";$("fPrio").checked=!!(j&&j.prio);$("fDone").checked=!!(j&&j.done);$("fHour").value=String(j?j.hour:8);
+  $("fOrder").value=j?j.orderNo||"":"";$("fNotes").value=j?j.notes||"":"";$("fPrio").checked=!!(j&&j.prio);$("fDone").checked=!!(j&&j.done);$("fHour").value=String(j?j.hour:(hr||8));
   $("del").style.display=j?"":"none";$("dlg").showModal();if(!j)$("fReg").focus();
 }
 for(var h=8;h<=15;h++){var o=el("option",null,h+":00 – "+(h+1)+":00",$("fHour"));o.value=String(h)}
